@@ -1,0 +1,11 @@
+command: gh repo delete
+args: [repo]
+what: It deleted a repository on GitHub.
+undo: partial
+steps:
+  - run: open https://github.com/settings/deleted_repositories
+    why: Open this page and click Restore. For an organization, use its own settings page
+caveat: You have 90 days. Team permissions do not come back. A repository whose forks still exist can only be restored by GitHub Support.
+source: https://docs.github.com/en/repositories/creating-and-managing-repositories/restoring-a-deleted-repository
+examples:
+  - gh repo delete me/old-project

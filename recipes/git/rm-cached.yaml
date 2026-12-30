@@ -1,0 +1,14 @@
+command: git rm
+flags: [--cached]
+args: [files...]
+what: It told Git to stop tracking files. The files themselves are still on your disk.
+undo: full
+steps:
+  - run: git restore --staged {files}
+    why: Track them again
+source: https://git-scm.com/docs/git-rm
+examples:
+  - git rm --cached f
+proof:
+  setup: git init -q; echo a > f; git add f; git commit -qm first
+  check: test -z "$(git status --porcelain)"

@@ -1,0 +1,23 @@
+command: git reset
+flags: [--hard]
+what: It moved your branch to another commit and overwrote your files to match it.
+undo: partial
+steps:
+  - run: git reset --hard ORIG_HEAD
+    why: Bring back the commits you moved away from
+  - run: git fsck --lost-found
+    why: Find file contents you had staged but not committed (look in .git/lost-found/other)
+caveat: Edits you never staged or committed are gone from Git. Your editor's local history may still have them.
+next_time: Use `git reset --keep`, which refuses to run if it would overwrite local changes.
+source: https://git-scm.com/docs/git-reset
+examples:
+  - git reset --hard HEAD~1
+  - git -C repo reset --hard
+proof:
+  steps: [1]
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git commit -qam second; git rev-parse HEAD > ../before
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test "$(cat f)" = b

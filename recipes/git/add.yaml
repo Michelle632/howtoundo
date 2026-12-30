@@ -1,0 +1,18 @@
+command: git add
+args: [files...]
+what: It staged changes for the next commit. Your files were not modified.
+undo: full
+steps:
+  - run: git restore --staged {files}
+    why: Unstage them and keep your edits
+caveat: In a repository with no commits yet, use `git rm --cached <file>` instead.
+source: https://git-scm.com/docs/git-restore
+examples:
+  - git add .
+  - git add src/a.js "my file.txt"
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first; echo b > f
+  check: |
+    git diff --cached --quiet
+    test "$(cat f)" = b

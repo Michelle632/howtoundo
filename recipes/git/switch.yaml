@@ -1,0 +1,13 @@
+command: git switch
+not_flags: [-c|--create, -C|--force-create, -f|--force|--discard-changes]
+what: It switched to another branch.
+undo: full
+steps:
+  - run: git switch -
+    why: Go back to the branch you were on
+source: https://git-scm.com/docs/git-switch
+examples:
+  - git switch topic
+proof:
+  setup: git init -q; git commit -q --allow-empty -m first; git branch topic
+  check: test "$(git branch --show-current)" = main

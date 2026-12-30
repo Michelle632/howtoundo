@@ -1,0 +1,12 @@
+command: docker system prune
+what: It deleted stopped containers, unused networks, dangling images and build cache.
+undo: partial
+steps:
+  - run: docker images
+    why: See which images are left. Pull or rebuild the missing ones
+  - run: docker volume ls
+    why: Check your volumes. They are kept unless you added --volumes
+caveat: Files inside the deleted containers are gone. With --volumes, unused anonymous volumes are gone too.
+source: https://docs.docker.com/reference/cli/docker/system/prune/
+examples:
+  - docker system prune -af

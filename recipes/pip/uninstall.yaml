@@ -1,0 +1,12 @@
+command: pip uninstall
+value_flags: [-r, --requirement]
+args: [packages...]
+what: It removed packages. Their dependencies are still installed.
+undo: partial
+steps:
+  - run: pip install {packages}
+    why: Install them again
+caveat: You get the newest version, not always the one you had. Add ==<version> if you know it.
+source: https://pip.pypa.io/en/stable/cli/pip_install/
+examples:
+  - pip uninstall requests

@@ -1,0 +1,23 @@
+command: git merge
+not_flags: [--abort, --continue, --quit]
+what: It joined another branch into yours.
+undo: full
+steps:
+  - run: git merge --abort
+    why: If the merge stopped on conflicts, cancel it
+  - run: git reset --merge ORIG_HEAD
+    why: If the merge finished, move your branch back to before it
+caveat: If Git said "Already up to date", nothing changed, so do not run the second step. If you already pushed the merge, use `git revert -m 1 <merge-commit>` instead.
+source: https://git-scm.com/docs/git-merge
+examples:
+  - git merge topic
+proof:
+  steps: [2]
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git switch -qc topic; echo t > t; git add t; git commit -qm topic
+    git switch -q main; echo m > m; git add m; git commit -qm main
+    git rev-parse HEAD > ../before
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test ! -e t

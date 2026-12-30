@@ -1,0 +1,11 @@
+command: kubectl drain
+args: [node]
+what: It moved pods off a node and stopped new ones from being placed there.
+undo: partial
+steps:
+  - run: kubectl uncordon {node}
+    why: Allow new pods there again
+caveat: Pods that moved do not move back by themselves. Data in emptyDir volumes, and pods without a controller that you forced out, are gone.
+source: https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
+examples:
+  - kubectl drain node-1 --ignore-daemonsets

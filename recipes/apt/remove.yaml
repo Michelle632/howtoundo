@@ -1,0 +1,12 @@
+command: apt remove
+args: [packages...]
+what: It removed packages and kept their system-wide settings files.
+undo: full
+steps:
+  - run: less /var/log/apt/history.log
+    why: See everything that was removed, not only what you named
+  - run: sudo apt install {packages}
+    why: Install them again
+source: https://manpages.debian.org/stable/apt/apt.8.en.html
+examples:
+  - sudo apt remove nginx

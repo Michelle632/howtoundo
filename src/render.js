@@ -1,0 +1,29 @@
+import { quote } from './engine.js';
+import { REPO, newRecipeUrl } from './links.js';
+
+const VERDICT = {
+  full: ['32', 'Yes, you can undo this.'],
+  partial: ['33', 'Partly. Read the caveat first.'],
+  none: ['31', 'No real undo. Here is what can still help.'],
+};
+
+export function render(results, color) {
+  const paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
+  const out = [];
+  for (const { argv, tool, recipe, harmless } of results) {
+    out.push('', paint('1', `$ ${argv[0] === '>' ? `> ${quote(argv[1])}` : argv.map(quote).join(' ')}`));
+    if (!recipe) {
+      if (harmless) out.push('  That only prints information, so there is nothing to undo.');
+      else out.push('  No recipe for this yet. Know the answer? It is one small file:', `  ${newRecipeUrl(tool)}`, `  Format: ${REPO}/blob/main/CONTRIBUTING.md`);
+      continue;
+    }
+    const [code, verdict] = VERDICT[recipe.undo];
+    out.push(`  ${paint(code, verdict)}`, `  ${recipe.what}`, '');
+    for (const s of recipe.steps) out.push(`  ${paint('2', `# ${s.why}`)}`, `  ${paint('36', s.run)}`, '');
+    if (recipe.caveat) out.push(`  ${paint('33', 'Caveat:')} ${recipe.caveat}`);
+    if (recipe.next_time) out.push(`  ${paint('2', 'Next time:')} ${recipe.next_time}`);
+    out.push(`  ${paint('2', `Source: ${recipe.source}`)}`);
+  }
+  if (!results.length) out.push('Nothing to look up.');
+  return `${out.join('\n')}\n`;
+}

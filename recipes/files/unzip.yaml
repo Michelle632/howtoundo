@@ -1,0 +1,14 @@
+command: unzip
+not_flags: [-l, -t, -Z, -v]
+value_flags: [-d]
+args: [archive]
+what: It unpacked a zip file.
+undo: partial
+steps:
+  - run: unzip -Z1 {archive}
+    why: List what it unpacked, so you know what to delete
+caveat: Files you agreed to overwrite are gone. Check the list before deleting, because it can include folders you already had.
+next_time: Unpack into a new folder with `unzip <archive> -d <folder>`.
+source: https://linux.die.net/man/1/unzip
+examples:
+  - unzip photos.zip

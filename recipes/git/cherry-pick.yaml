@@ -1,0 +1,22 @@
+command: git cherry-pick
+not_flags: [--abort, --continue, --skip, --quit]
+what: It copied a commit onto your branch as a new commit.
+undo: full
+steps:
+  - run: git cherry-pick --abort
+    why: If it stopped on conflicts, cancel it
+  - run: git reset --keep HEAD~1
+    why: If it finished, drop the copied commit
+caveat: HEAD~1 drops one commit. If you picked several, use that number instead of 1.
+source: https://git-scm.com/docs/git-cherry-pick
+examples:
+  - git cherry-pick topic
+proof:
+  steps: [2]
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git switch -qc topic; echo t > t; git add t; git commit -qm topic
+    git switch -q main; git rev-parse HEAD > ../before
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test ! -e t

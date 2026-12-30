@@ -1,0 +1,13 @@
+command: git remote remove
+args: [name]
+what: It removed a remote and its remote-tracking branches from your local repository. The server was not touched.
+undo: partial
+steps:
+  - run: git remote add {name} <url>
+    why: Add it again. Copy the URL from your Git host
+  - run: git fetch {name}
+    why: Download its branches again
+caveat: Git does not keep the URL. Branch upstream settings are lost too, so set them with `git branch -u`.
+source: https://git-scm.com/docs/git-remote
+examples:
+  - git remote remove origin

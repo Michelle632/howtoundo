@@ -1,0 +1,10 @@
+command: kubectl cordon
+args: [node]
+what: It stopped new pods from being placed on a node.
+undo: full
+steps:
+  - run: kubectl uncordon {node}
+    why: Allow new pods there again
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_uncordon/
+examples:
+  - kubectl cordon node-1

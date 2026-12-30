@@ -1,0 +1,16 @@
+command: git config
+flags: [--global]
+not_flags: [--unset, --unset-all, --get, -l|--list, -e|--edit]
+args: [key, value]
+what: It changed a setting in your personal Git configuration.
+undo: partial
+steps:
+  - run: git config --global --unset {key}
+    why: Remove the setting
+caveat: Git does not keep the previous value. If you had one, set it again.
+source: https://git-scm.com/docs/git-config
+examples:
+  - git config --global pull.rebase true
+proof:
+  setup: 'true'
+  check: test -z "$(git config --global pull.rebase)"

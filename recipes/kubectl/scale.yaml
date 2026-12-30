@@ -1,0 +1,14 @@
+command: kubectl scale
+args: [resource...]
+what: It changed how many copies of a workload run.
+undo: full
+steps:
+  - run: kubectl describe {resource}
+    why: Find the previous number in the events ("Scaled ... from 3 to 1")
+  - run: kubectl scale {resource} --replicas=<previous>
+    why: Set it back
+caveat: Events disappear after about an hour by default. After that, check the file you deployed from.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_scale/
+examples:
+  - kubectl scale deployment/web --replicas=1
+  - kubectl scale --replicas=0 deployment web

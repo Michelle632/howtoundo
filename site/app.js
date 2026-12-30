@@ -1,0 +1,73 @@
+import { lookup, quote } from './engine.js';
+import { newRecipeUrl } from './links.js';
+
+const VERDICT = { full: 'Yes, you can undo this', partial: 'Partly', none: 'No real undo' };
+const input = document.querySelector('#q');
+const out = document.querySelector('#out');
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+// Text between backticks becomes <code>
+const rich = (text) => text.split('`').map((part, i) => (i % 2 ? el('code', { textContent: part }) : part));
+
+function step({ run, why }) {
+  const button = el('button', { type: 'button', textContent: 'Copy' });
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(run);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Failed';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  };
+  return [el('p', { className: 'why' }, ...rich(why)), el('div', { className: 'step' }, el('code', { textContent: run }), button)];
+}
+
+function tested({ proven, steps }) {
+  if (!proven.length) return '';
+  return proven.length === steps.length ? '. Our tests run this undo for real.' : `. Our tests run step ${proven.join(' and ')} for real.`;
+}
+
+function result({ argv, tool, recipe, harmless }) {
+  const shown = argv[0] === '>' ? `> ${quote(argv[1])}` : argv.map(quote).join(' ');
+  const cmd = el('p', { className: 'cmd', textContent: `$ ${shown}` });
+  if (harmless) return el('article', {}, cmd, el('p', { textContent: 'That only prints information, so there is nothing to undo.' }));
+  if (!recipe) {
+    return el('article', {}, cmd, el('p', {}, 'No recipe for this yet. If you know the answer, ',
+      el('a', { href: newRecipeUrl(tool, true), textContent: `add one for ${tool}` }), '. It is one small file.'));
+  }
+  return el('article', {}, cmd,
+    el('p', { className: `verdict ${recipe.undo}`, textContent: VERDICT[recipe.undo] }),
+    el('p', {}, ...rich(recipe.what)),
+    ...recipe.steps.flatMap(step),
+    recipe.caveat && el('p', {}, el('strong', { textContent: 'Caveat: ' }), ...rich(recipe.caveat)),
+    recipe.next_time && el('p', {}, el('strong', { textContent: 'Next time: ' }), ...rich(recipe.next_time)),
+    el('p', { className: 'source' }, el('a', { href: recipe.source, textContent: 'Official documentation' }),
+      tested(recipe)));
+}
+
+const data = await (await fetch('recipes.json')).json();
+
+function show() {
+  out.replaceChildren(...lookup(input.value, data).map(result));
+}
+
+const groups = Map.groupBy(data.recipes, (r) => r.id.split('/')[0]);
+for (const [name, recipes] of groups) {
+  document.querySelector('#list').append(el('h3', { textContent: name }), el('ul', {}, ...recipes.map((r) => {
+    const button = el('button', { type: 'button', className: r.undo, textContent: [r.command, ...(r.flags ?? [])].join(' ') });
+    button.title = VERDICT[r.undo];
+    button.onclick = () => { input.value = r.example; show(); input.focus(); scrollTo({ top: 0 }); };
+    return el('li', {}, button);
+  })));
+}
+
+input.addEventListener('input', show);
+document.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); show(); });
+if (input.value) show();
+input.focus({ preventScroll: true });

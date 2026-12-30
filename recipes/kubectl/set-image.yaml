@@ -1,0 +1,10 @@
+command: kubectl set image
+args: [resource, changes...]
+what: It changed the container image and started a rollout.
+undo: full
+steps:
+  - run: kubectl rollout undo {resource}
+    why: Go back to the previous version
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/
+examples:
+  - kubectl set image deployment/web app=web:v2

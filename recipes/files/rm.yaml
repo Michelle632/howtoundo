@@ -1,0 +1,16 @@
+command: rm
+args: [files...]
+what: It deleted files directly, without using the trash.
+undo: none
+steps:
+  - run: git restore {files}
+    why: If they were committed or staged in Git, get that version back
+  - run: lsof +L1
+    why: If a program still has a deleted file open, find it. On Linux you can copy it from /proc/<pid>/fd/<fd>
+caveat: Otherwise look for a backup or snapshot, such as Time Machine or a cloud drive's trash. If the data matters, stop writing to that disk now, because new files can overwrite the old data.
+next_time: Use a trash command such as `trash-put` (trash-cli) on Linux.
+source: https://www.gnu.org/software/coreutils/manual/html_node/rm-invocation.html
+examples:
+  - rm notes.txt
+  - rm -rf build
+  - sudo rm -r /srv/old

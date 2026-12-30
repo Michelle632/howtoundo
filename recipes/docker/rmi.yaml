@@ -1,0 +1,13 @@
+command: docker rmi
+args: [images...]
+what: It deleted an image from this machine.
+undo: partial
+steps:
+  - run: docker pull <image>
+    why: Download it again, one image at a time, if it came from a registry
+  - run: docker build -t <image> .
+    why: Build it again if it was your own
+caveat: A tag can point to a newer image by now. An image you never pushed and cannot rebuild is gone.
+source: https://docs.docker.com/reference/cli/docker/image/rm/
+examples:
+  - docker rmi nginx:1.27

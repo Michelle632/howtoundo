@@ -1,0 +1,13 @@
+command: chown
+args: [owner, paths...]
+what: It changed who owns the files. The old owner was not saved.
+undo: partial
+steps:
+  - run: ls -ld {paths}
+    why: See the owner they have now
+  - run: sudo chown <old-owner>:<old-group> {paths}
+    why: Set the old owner again. Add -R if you used it before
+caveat: You need to know the old owner. Neighbouring files or a similar machine can show it. For system folders, reinstall the packages or restore a backup.
+source: https://www.gnu.org/software/coreutils/manual/html_node/chown-invocation.html
+examples:
+  - sudo chown -R me:me /srv/app

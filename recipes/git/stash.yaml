@@ -1,0 +1,20 @@
+command: git stash
+not_args: [pop, apply, drop, clear, list, show, branch, create, store]
+what: It saved your uncommitted changes to the stash and cleaned your files.
+undo: full
+steps:
+  - run: git stash pop --index
+    why: Put the changes back, including which ones were staged
+source: https://git-scm.com/docs/git-stash
+examples:
+  - git stash
+  - git stash push -m "wip"
+not_examples:
+  - git stash list
+proof:
+  setup: |
+    git init -q; echo a > f; echo a > g; git add .; git commit -qm first
+    echo b > f; git add f; echo b > g
+  check: |
+    test "$(git diff --cached --name-only)" = f
+    test "$(git diff --name-only)" = g

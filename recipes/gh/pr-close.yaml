@@ -1,0 +1,11 @@
+command: gh pr close
+args: [pr]
+what: It closed a pull request without merging it.
+undo: full
+steps:
+  - run: gh pr reopen {pr}
+    why: Open it again
+caveat: If you used --delete-branch, restore the branch first with the button on the pull request page.
+source: https://cli.github.com/manual/gh_pr_reopen
+examples:
+  - gh pr close 42

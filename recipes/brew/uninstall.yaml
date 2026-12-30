@@ -1,0 +1,11 @@
+command: brew uninstall
+args: [formulae...]
+what: It removed software.
+undo: partial
+steps:
+  - run: brew install {formulae}
+    why: Install it again
+caveat: You get the current version. With --zap, a cask's settings and data were removed too.
+source: https://docs.brew.sh/Manpage
+examples:
+  - brew uninstall ffmpeg

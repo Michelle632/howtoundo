@@ -1,0 +1,14 @@
+command: tar
+flags: [-x|--extract|--get]
+value_flags: [-C, --directory]
+args: [archive]
+what: It unpacked an archive, overwriting files with the same names.
+undo: partial
+steps:
+  - run: tar -tf {archive}
+    why: List what it unpacked, so you know what to delete
+caveat: Files that were overwritten are gone. Check the list before deleting, because it can include folders you already had.
+next_time: Unpack into a new empty folder with `tar -xf <archive> -C <folder>`.
+source: https://www.gnu.org/software/tar/manual/html_node/list.html
+examples:
+  - tar -xzf release.tar.gz

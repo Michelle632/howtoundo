@@ -1,0 +1,10 @@
+command: gh issue close
+args: [issue]
+what: It closed an issue.
+undo: full
+steps:
+  - run: gh issue reopen {issue}
+    why: Open it again
+source: https://cli.github.com/manual/gh_issue_reopen
+examples:
+  - gh issue close 7

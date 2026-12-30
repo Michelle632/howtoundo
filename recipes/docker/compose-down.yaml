@@ -1,0 +1,11 @@
+command: docker compose down
+not_flags: [-v|--volumes]
+what: It stopped and deleted the project's containers and networks. Named volumes are still there.
+undo: partial
+steps:
+  - run: docker compose up -d
+    why: Create and start everything again. It reuses the named volumes
+caveat: Files written inside a container and not in a volume are gone.
+source: https://docs.docker.com/reference/cli/docker/compose/down/
+examples:
+  - docker compose down

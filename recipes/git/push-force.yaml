@@ -1,0 +1,16 @@
+command: git push
+flags: [-f|--force|--force-with-lease]
+args: [remote, branch]
+what: It replaced the branch on the server with yours. Commits that were only there are no longer on that branch.
+undo: partial
+steps:
+  - run: git reflog show {remote}/{branch}
+    why: Find the commit the server had before. The push also printed it, as "old...new"
+  - run: git push --force-with-lease {remote} <old-sha>:refs/heads/{branch}
+    why: Put the old commit back on the server
+caveat: This works only if some copy of the repository still has the old commits. If you never fetched them, ask a teammate who has them to push.
+next_time: Prefer --force-with-lease over --force. It stops if the server has commits you have not seen.
+source: https://git-scm.com/docs/git-push
+examples:
+  - git push --force origin main
+  - git push -f

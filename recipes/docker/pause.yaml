@@ -1,0 +1,10 @@
+command: docker pause
+args: [containers...]
+what: It froze every process in the container.
+undo: full
+steps:
+  - run: docker unpause {containers}
+    why: Let it continue where it stopped
+source: https://docs.docker.com/reference/cli/docker/container/unpause/
+examples:
+  - docker pause web

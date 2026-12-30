@@ -1,0 +1,20 @@
+command: git tag
+flags: [-d|--delete]
+args: [tag]
+what: It deleted a tag from your local repository.
+undo: partial
+steps:
+  - run: git fetch origin tag {tag}
+    why: If the tag was pushed, download it again
+  - run: git update-ref refs/tags/{tag} <sha>
+    why: If it was not, recreate it from the hash Git printed, as "was <sha>"
+caveat: The second step needs that hash. For annotated tags, `git fsck` lists lost ones as "dangling tag".
+source: https://git-scm.com/docs/git-tag
+examples:
+  - git tag -d v1.0
+proof:
+  steps: [1]
+  setup: |
+    git init -q --bare ../up; git init -q; git remote add origin ../up
+    git commit -q --allow-empty -m first; git tag v1.0; git push -q origin main v1.0
+  check: test "$(git tag)" = v1.0

@@ -1,0 +1,20 @@
+command: git push
+flags: [-d|--delete]
+args: [remote, branch]
+what: It deleted a branch or tag on the server.
+undo: partial
+steps:
+  - run: git push {remote} {branch}
+    why: If you still have it locally, push it again
+  - run: git push {remote} <sha>:refs/heads/{branch}
+    why: If you do not, push the last commit you can find with `git reflog`
+caveat: This needs a copy of the commits somewhere. Hosts such as GitHub can also restore a branch from its closed pull request.
+source: https://git-scm.com/docs/git-push
+examples:
+  - git push origin --delete topic
+proof:
+  steps: [1]
+  setup: |
+    git init -q --bare ../up; git init -q; git remote add origin ../up
+    git commit -q --allow-empty -m first; git branch topic; git push -q origin main topic
+  check: test -n "$(git ls-remote --heads origin topic)"

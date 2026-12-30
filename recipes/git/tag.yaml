@@ -1,0 +1,17 @@
+command: git tag
+not_flags: [-d|--delete, -l|--list, -v|--verify]
+value_flags: [-m, --message, -F, -u]
+args: [tag]
+what: It created a tag.
+undo: full
+steps:
+  - run: git tag -d {tag}
+    why: Delete it locally
+caveat: If you pushed the tag, also run `git push origin --delete <tag>`. Copies other people fetched will stay.
+source: https://git-scm.com/docs/git-tag
+examples:
+  - git tag v1.0
+  - git tag -a v1.0 -m "Release"
+proof:
+  setup: git init -q; git commit -q --allow-empty -m first
+  check: test -z "$(git tag)"

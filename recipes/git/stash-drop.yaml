@@ -1,0 +1,13 @@
+command: git stash drop
+what: It removed a stash entry. The commit behind it stays in the repository until Git cleans it up.
+undo: partial
+steps:
+  - run: git fsck --unreachable --no-reflogs
+    why: List leftover commits. Git also printed the right hash when it dropped the stash
+  - run: git stash apply <sha>
+    why: Restore the one you want
+caveat: Do it soon. By default Git may delete unreachable commits after about two weeks.
+source: https://git-scm.com/docs/git-stash
+examples:
+  - git stash drop
+  - git stash drop stash@{1}

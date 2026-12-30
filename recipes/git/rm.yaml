@@ -1,0 +1,18 @@
+command: git rm
+not_flags: [--cached]
+args: [files...]
+what: It deleted files and staged the deletion.
+undo: full
+steps:
+  - run: git restore --source=HEAD --staged --worktree {files}
+    why: Bring the files back from the last commit
+caveat: This returns the last committed version. If you used -f on a file with newer edits, those edits are gone.
+source: https://git-scm.com/docs/git-restore
+examples:
+  - git rm f
+  - git rm -r src
+proof:
+  setup: git init -q; echo a > f; git add f; git commit -qm first
+  check: |
+    test "$(cat f)" = a
+    test -z "$(git status --porcelain)"

@@ -1,0 +1,15 @@
+command: kubectl apply
+value_flags: [-f, --filename, -k, --kustomize]
+what: It created or updated resources to match your files.
+undo: partial
+steps:
+  - run: kubectl rollout undo <kind>/<name>
+    why: For a Deployment, StatefulSet or DaemonSet, go back to the previous version
+  - run: kubectl apply -f <previous-file>
+    why: For anything else, apply the older file, for example from Git
+caveat: Kubernetes keeps old versions only for those three kinds. Anything the apply created stays until you delete it.
+next_time: Preview with `kubectl diff -f <file>`.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/
+examples:
+  - kubectl apply -f app.yaml
+  - kubectl -n prod apply -f app.yaml

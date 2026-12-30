@@ -1,0 +1,90 @@
+# howtoundo
+
+**Type the command you regret. Get the way back.**
+
+```console
+$ howtoundo git reset --hard HEAD~1
+
+$ git reset --hard HEAD~1
+  Partly. Read the caveat first.
+  It moved your branch to another commit and overwrote your files to match it.
+
+  # Bring back the commits you moved away from
+  git reset --hard ORIG_HEAD
+
+  # Find file contents you had staged but not committed (look in .git/lost-found/other)
+  git fsck --lost-found
+
+  Caveat: Edits you never staged or committed are gone from Git. Your editor's local history may still have them.
+  Next time: Use `git reset --keep`, which refuses to run if it would overwrite local changes.
+  Source: https://git-scm.com/docs/git-reset
+```
+
+It covers git, docker, kubectl, npm, pip, apt, brew, systemctl, terraform and everyday file commands.
+
+- **It is honest.** Every answer is marked as undoable, partly undoable or not undoable, and says what you lose.
+- **It never runs anything.** It prints advice and works offline.
+- **Its answers are tested.** Many recipes include a proof. Our tests run the command, run the undo, and check that everything came back.
+
+## Try it
+
+You need Node.js 20 or newer.
+
+```sh
+npx github:matrixlolz/howtoundo git commit --amend
+```
+
+To keep it:
+
+```sh
+npm install -g github:matrixlolz/howtoundo
+```
+
+Put quotes around anything that contains `&&`, `;`, `|` or `>`:
+
+```sh
+howtoundo "git add . && git commit -m wip && git push"
+```
+
+The last command comes first in the answer, because that is the order to undo them in.
+
+### Look up the command you just ran
+
+Add one line to your shell's startup file. Then type `htu` right after a mistake.
+
+| Shell | File | Line |
+| --- | --- | --- |
+| bash | `~/.bashrc` | `eval "$(howtoundo --init bash)"` |
+| zsh | `~/.zshrc` | `eval "$(howtoundo --init zsh)"` |
+| fish | `~/.config/fish/config.fish` | `howtoundo --init fish \| source` |
+
+### Use it from scripts and AI agents
+
+`howtoundo --json "<command>"` prints the same answer as JSON. The `undo` field is `full`, `partial` or `none`. Treat it as information and not as a safety barrier, because it only knows the commands listed in this repository.
+
+## Add a command
+
+Each command is one small YAML file, and you do not need to write any JavaScript. This is all of `docker pause`:
+
+```yaml
+command: docker pause
+args: [containers...]
+what: It froze every process in the container.
+undo: full
+steps:
+  - run: docker unpause {containers}
+    why: Let it continue where it stopped
+source: https://docs.docker.com/reference/cli/docker/container/unpause/
+examples:
+  - docker pause web
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the format, and [WANTED.md](WANTED.md) lists commands that still need a recipe.
+
+## Related tools
+
+[undo](https://github.com/edaywalid/undo) records file changes on Linux as they happen and can roll them back. It has to be set up before the mistake. howtoundo helps afterwards, and also covers things that are not files, such as a pushed branch or a stopped service.
+
+## License
+
+[MIT](LICENSE)

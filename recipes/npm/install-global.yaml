@@ -1,0 +1,12 @@
+command: npm install
+flags: [-g|--global]
+what: It installed a package for your whole user or machine.
+undo: full
+steps:
+  - run: npm ls -g --depth=0
+    why: Check the exact package name
+  - run: npm uninstall -g <package>
+    why: Remove it. Leave out any @version
+source: https://docs.npmjs.com/cli/commands/npm-uninstall/
+examples:
+  - npm install -g typescript

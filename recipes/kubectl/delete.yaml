@@ -1,0 +1,14 @@
+command: kubectl delete
+value_flags: [-f, --filename]
+what: It deleted resources from the cluster.
+undo: partial
+steps:
+  - run: kubectl apply -f <file>
+    why: Create them again from the file you or your deploy tool used
+  - run: kubectl get pv
+    why: If storage was deleted, look for volumes marked Released. Their data still exists
+caveat: Kubernetes keeps no copy of deleted objects. Volumes whose reclaim policy is Delete lose their data. A pod managed by a Deployment comes back by itself.
+source: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+examples:
+  - kubectl delete deployment web
+  - kubectl delete -f app.yaml -n prod

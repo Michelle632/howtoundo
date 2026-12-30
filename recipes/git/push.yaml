@@ -1,0 +1,14 @@
+command: git push
+not_flags: [-f|--force|--force-with-lease, -d|--delete]
+what: It uploaded your commits. Other people may already have them.
+undo: partial
+steps:
+  - run: git revert <sha>
+    why: Make a new commit that reverses the pushed one, for each commit you regret
+  - run: git push
+    why: Share the reversal
+caveat: The old commits stay visible in the history. If you pushed a password or key, revoke it now, because removing the commit is not enough.
+source: https://git-scm.com/docs/git-revert
+examples:
+  - git push
+  - git push origin main

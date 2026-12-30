@@ -1,0 +1,13 @@
+command: docker rm
+args: [containers...]
+what: It deleted a container and any files written inside it. The image and named volumes are still there.
+undo: partial
+steps:
+  - run: docker ps -a
+    why: Check what is left
+  - run: docker run <options> <image>
+    why: Create the container again from its image
+caveat: Files stored only inside the container are gone. With -v, its anonymous volumes are gone too.
+source: https://docs.docker.com/reference/cli/docker/container/rm/
+examples:
+  - docker rm -f web

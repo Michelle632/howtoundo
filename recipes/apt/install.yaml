@@ -1,0 +1,14 @@
+command: apt install
+args: [packages...]
+what: It installed packages and anything they need.
+undo: partial
+steps:
+  - run: sudo apt remove {packages}
+    why: Remove what you named
+  - run: sudo apt autoremove
+    why: Remove dependencies that nothing needs any more. Read the list before you confirm
+caveat: Settings files stay. Use `apt purge` to remove those too. /var/log/apt/history.log shows exactly what was installed.
+source: https://manpages.debian.org/stable/apt/apt.8.en.html
+examples:
+  - sudo apt install nginx
+  - sudo apt-get install -y nginx

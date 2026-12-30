@@ -1,0 +1,17 @@
+command: git revert
+not_flags: [--abort, --continue, --skip, --quit]
+what: It added a new commit that reverses an older one.
+undo: full
+steps:
+  - run: git revert HEAD
+    why: Revert the revert. This is safe even if you already pushed
+caveat: If the revert stopped on conflicts, cancel it with `git revert --abort`.
+source: https://git-scm.com/docs/git-revert
+examples:
+  - git revert --no-edit HEAD
+  - git revert abc123
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git commit -qam second
+  check: test "$(cat f)" = b

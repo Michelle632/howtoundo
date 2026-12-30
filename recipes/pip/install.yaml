@@ -1,0 +1,16 @@
+command: pip install
+value_flags: [-r, --requirement, -e, --editable, -c, --constraint, -i, --index-url, -t, --target]
+args: [packages...]
+what: It installed packages and anything they need.
+undo: partial
+steps:
+  - run: pip uninstall {packages}
+    why: Remove the packages you named
+  - run: pip check
+    why: See whether the remaining packages still fit together
+caveat: Dependencies that came along stay installed. If a package was upgraded, install the old version again with `pip install <package>==<version>`.
+next_time: Use a virtual environment. Then you can delete the whole folder.
+source: https://pip.pypa.io/en/stable/cli/pip_uninstall/
+examples:
+  - pip install requests
+  - pip3 install -r requirements.txt

@@ -1,0 +1,12 @@
+command: docker kill
+value_flags: [-s, --signal]
+args: [containers...]
+what: It ended a container at once. Its files are still there.
+undo: full
+steps:
+  - run: docker start {containers}
+    why: Start it again with the same settings
+caveat: The program had no chance to save its work. If the container was started with --rm, it was deleted.
+source: https://docs.docker.com/reference/cli/docker/container/kill/
+examples:
+  - docker kill web

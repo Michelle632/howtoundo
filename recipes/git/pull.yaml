@@ -1,0 +1,20 @@
+command: git pull
+what: It downloaded new commits and merged or rebased them into your branch.
+undo: full
+steps:
+  - run: git merge --abort
+    why: If the pull stopped on merge conflicts, cancel it
+  - run: git reset --keep @{1}
+    why: If it finished, move your branch back to before the pull
+caveat: If Git said "Already up to date", your branch did not move, so do not run the second step. If you committed since, pick the right entry from `git reflog show <branch>`.
+source: https://git-scm.com/docs/git-pull
+examples:
+  - git pull
+  - git pull origin main
+proof:
+  steps: [2]
+  setup: |
+    git init -q ../up; git -C ../up commit -q --allow-empty -m first
+    git clone -q ../up .; git -C ../up commit -q --allow-empty -m second
+    git rev-parse HEAD > ../before
+  check: test "$(git rev-parse HEAD)" = "$(cat ../before)"

@@ -1,0 +1,11 @@
+command: terraform destroy
+what: It deleted all infrastructure managed by this configuration.
+undo: none
+steps:
+  - run: terraform apply
+    why: Create it again, empty
+caveat: Data in deleted databases, disks and buckets is gone unless the provider kept a snapshot. IP addresses and IDs will usually be different.
+next_time: Preview with `terraform plan -destroy`, and set `prevent_destroy` on anything that holds data.
+source: https://developer.hashicorp.com/terraform/cli/commands/destroy
+examples:
+  - terraform destroy

@@ -1,0 +1,14 @@
+command: git stash clear
+what: It removed every stash entry. The commits behind them stay in the repository until Git cleans them up.
+undo: partial
+steps:
+  - run: git fsck --unreachable --no-reflogs
+    why: List leftover commits
+  - run: git show <sha>
+    why: Look at each one. Stash commits usually start with "WIP on"
+  - run: git stash apply <sha>
+    why: Restore the one you want
+caveat: Do it soon. By default Git may delete unreachable commits after about two weeks.
+source: https://git-scm.com/docs/git-stash
+examples:
+  - git stash clear

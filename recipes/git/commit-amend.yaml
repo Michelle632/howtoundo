@@ -1,0 +1,20 @@
+command: git commit
+flags: [--amend]
+value_flags: [-m, --message, -F, --author, --date]
+what: It replaced the last commit with a new one. The original commit is still in the reflog.
+undo: full
+steps:
+  - run: git reset --soft HEAD@{1}
+    why: Go back to the original commit and keep the amended changes staged
+caveat: HEAD@{1} means "one move ago". If you did anything else since, find the right entry with `git reflog`.
+source: https://git-scm.com/docs/git-reflog
+examples:
+  - git commit --amend --no-edit
+  - git commit --amend -m "better message"
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git rev-parse HEAD > ../before; echo b > f; git add f
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test "$(git diff --cached --name-only)" = f

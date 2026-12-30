@@ -1,0 +1,10 @@
+command: gh repo archive
+args: [repo]
+what: It made a repository read-only.
+undo: full
+steps:
+  - run: gh repo unarchive {repo}
+    why: Make it writable again
+source: https://cli.github.com/manual/gh_repo_unarchive
+examples:
+  - gh repo archive me/old-project

@@ -1,0 +1,18 @@
+command: git checkout
+flags: [-b]
+args: [branch]
+what: It created a new branch and switched to it.
+undo: full
+steps:
+  - run: git checkout -
+    why: Go back to the branch you were on
+  - run: git branch -d {branch}
+    why: Delete the new branch. Git refuses if it has unmerged commits
+source: https://git-scm.com/docs/git-checkout
+examples:
+  - git checkout -b topic
+proof:
+  setup: git init -q; git commit -q --allow-empty -m first
+  check: |
+    test "$(git branch --show-current)" = main
+    test -z "$(git branch --list topic)"

@@ -1,0 +1,21 @@
+{
+  "name": "howtoundo",
+  "version": "0.1.0",
+  "description": "Type the command you regret. Get the way back.",
+  "type": "module",
+  "bin": { "howtoundo": "bin/howtoundo.js" },
+  "exports": "./src/engine.js",
+  "files": ["bin", "src", "dist/recipes.json"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "check": "node scripts/check.js",
+    "prove": "node scripts/prove.js",
+    "test": "npm run build && npm run check && node --test && npm run prove",
+    "prepare": "npm run build"
+  },
+  "keywords": ["undo", "cli", "terminal", "git", "docker", "kubernetes", "shell", "recovery"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/matrixlolz/howtoundo.git" },
+  "devDependencies": { "yaml": "^2.0.0" }
+}

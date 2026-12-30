@@ -1,0 +1,13 @@
+command: apt purge
+args: [packages...]
+what: It removed packages and their system-wide settings files.
+undo: partial
+steps:
+  - run: less /var/log/apt/history.log
+    why: See everything that was removed, not only what you named
+  - run: sudo apt install {packages}
+    why: Install them again with default settings
+caveat: Your changes to the settings files in /etc are gone unless you have a backup.
+source: https://manpages.debian.org/stable/apt/apt.8.en.html
+examples:
+  - sudo apt purge nginx

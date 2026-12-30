@@ -1,0 +1,12 @@
+command: npm unpublish
+what: It removed a version, or a whole package, from the npm registry.
+undo: none
+steps:
+  - run: npm version patch
+    why: Move to a new version number
+  - run: npm publish
+    why: Publish again
+caveat: A removed version number can never be used again. If you removed the whole package, you must wait 24 hours before publishing under that name.
+source: https://docs.npmjs.com/policies/unpublish/
+examples:
+  - npm unpublish my-lib@1.0.0

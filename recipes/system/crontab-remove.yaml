@@ -1,0 +1,14 @@
+command: crontab
+flags: [-r]
+what: It deleted all of your scheduled cron jobs without asking.
+undo: none
+steps:
+  - run: journalctl -t CRON --since "30 days ago"
+    why: On Debian and Ubuntu, see the commands that cron ran, so you can rewrite the list
+  - run: crontab -e
+    why: Write the jobs again
+caveat: The file is gone unless you have a backup of /var/spool/cron. Logs show the commands and when they ran, not the original schedule.
+next_time: Keep a copy with `crontab -l > crontab.txt`.
+source: https://man7.org/linux/man-pages/man1/crontab.1.html
+examples:
+  - crontab -r

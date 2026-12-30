@@ -1,0 +1,14 @@
+command: terraform apply
+what: It changed real infrastructure to match your configuration.
+undo: partial
+steps:
+  - run: git revert <sha>
+    why: Go back to the earlier configuration
+  - run: terraform plan
+    why: Check exactly what would change, above all anything marked "destroy" or "replace"
+  - run: terraform apply
+    why: Apply the earlier configuration
+caveat: Resources that were destroyed or replaced come back empty. Terraform does not restore their data.
+source: https://developer.hashicorp.com/terraform/cli/commands/apply
+examples:
+  - terraform apply -auto-approve

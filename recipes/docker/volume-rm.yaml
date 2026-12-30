@@ -1,0 +1,12 @@
+command: docker volume rm
+args: [volumes...]
+what: It deleted a volume and all data in it.
+undo: none
+steps:
+  - run: docker volume ls
+    why: Check whether the data is in another volume
+caveat: Docker keeps no copy. You need a backup of the data.
+next_time: Back it up first, for example with `docker run --rm -v <volume>:/data -v "$PWD":/backup alpine tar czf /backup/data.tgz -C /data .`
+source: https://docs.docker.com/reference/cli/docker/volume/rm/
+examples:
+  - docker volume rm pgdata

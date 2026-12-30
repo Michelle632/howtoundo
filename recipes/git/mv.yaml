@@ -1,0 +1,16 @@
+command: git mv
+args: [old, new]
+what: It renamed a file and staged the rename.
+undo: full
+steps:
+  - run: git mv {new} {old}
+    why: Rename it back
+caveat: If the target was a folder, the file is now inside it, so use `git mv <folder>/<file> <old-path>`.
+source: https://git-scm.com/docs/git-mv
+examples:
+  - git mv old.txt new.txt
+proof:
+  setup: git init -q; echo a > old.txt; git add .; git commit -qm first
+  check: |
+    test -e old.txt
+    test -z "$(git status --porcelain)"

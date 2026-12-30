@@ -1,0 +1,17 @@
+command: git reset
+flags: [--soft]
+what: It moved your branch to another commit. Your files and staged changes were left alone.
+undo: full
+steps:
+  - run: git reset --soft ORIG_HEAD
+    why: Move the branch back to where it was
+source: https://git-scm.com/docs/git-reset
+examples:
+  - git reset --soft HEAD~1
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git commit -qam second; git rev-parse HEAD > ../before
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    git diff --cached --quiet

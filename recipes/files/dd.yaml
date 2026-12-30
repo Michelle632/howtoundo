@@ -1,0 +1,10 @@
+command: dd
+what: It wrote raw data over a file or disk.
+undo: none
+steps:
+  - run: lsblk -f
+    why: Check which disk was written and what is still readable on it
+caveat: Overwritten data is gone. If you hit the wrong disk, stop now and do not mount or write to it. Data past the overwritten part may be recoverable with a tool such as TestDisk.
+source: https://www.gnu.org/software/coreutils/manual/html_node/dd-invocation.html
+examples:
+  - dd if=image.iso of=/dev/sdb bs=4M

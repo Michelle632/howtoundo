@@ -1,0 +1,12 @@
+command: brew install
+args: [formulae...]
+what: It installed software and anything it needs.
+undo: full
+steps:
+  - run: brew uninstall {formulae}
+    why: Remove what you named
+  - run: brew autoremove
+    why: Remove dependencies that nothing needs any more
+source: https://docs.brew.sh/Manpage
+examples:
+  - brew install ffmpeg

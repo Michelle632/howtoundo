@@ -1,0 +1,12 @@
+command: rsync
+flags: [--delete]
+what: It made the target match the source, deleting everything extra in the target.
+undo: none
+steps:
+  - run: rsync -avn <backup>/ <target>/
+    why: If you have a backup, preview what restoring it would copy
+caveat: Deleted and overwritten files were not saved unless you used --backup.
+next_time: Preview with `rsync --dry-run`, or add `--backup --backup-dir=<folder>` to keep what it removes.
+source: https://download.samba.org/pub/rsync/rsync.1
+examples:
+  - rsync -a --delete src/ dst/

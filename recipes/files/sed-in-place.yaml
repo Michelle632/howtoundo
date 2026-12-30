@@ -1,0 +1,16 @@
+command: sed
+flags: [-i|--in-place]
+value_flags: [-e, -f]
+what: It edited files directly.
+undo: partial
+steps:
+  - run: git diff
+    why: If the files are in Git, see what changed
+  - run: git restore <file>
+    why: Bring back the staged or committed version
+caveat: Without Git, the old contents are gone unless you gave -i a suffix. With `-i.bak`, the original is in <file>.bak.
+next_time: Use `sed -i.bak`, which keeps a copy of the original.
+source: https://www.gnu.org/software/sed/manual/html_node/Command_002dLine-Options.html
+examples:
+  - sed -i s/foo/bar/ config.txt
+  - sed -i.bak s/foo/bar/ config.txt

@@ -1,0 +1,17 @@
+command: git stash pop
+what: It applied the latest stash to your files and removed it from the list.
+undo: partial
+steps:
+  - run: git stash
+    why: If your files were clean before the pop, simply stash the changes again
+caveat: If you had other edits before the pop, they are now mixed together and will be stashed together. If the pop hit conflicts, Git kept the stash entry.
+source: https://git-scm.com/docs/git-stash
+examples:
+  - git stash pop
+proof:
+  setup: |
+    git init -q; echo a > f; git add .; git commit -qm first
+    echo b > f; git stash -q
+  check: |
+    test "$(cat f)" = a
+    test "$(git stash list | wc -l)" -eq 1

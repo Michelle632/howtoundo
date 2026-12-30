@@ -1,0 +1,25 @@
+command: git rebase
+not_flags: [--abort, --continue, --skip, --quit]
+value_flags: [--onto, -x, --exec]
+what: It replayed your commits onto another base as new commits. The originals are still in the reflog.
+undo: full
+steps:
+  - run: git rebase --abort
+    why: If the rebase is still in progress, cancel it
+  - run: git reset --keep @{1}
+    why: If it finished, move the branch back to its previous position
+caveat: '@{1} means the previous position of this branch. If you committed since, or the rebase changed nothing, pick the right entry from `git reflog show <branch>`.'
+source: https://git-scm.com/docs/git-rebase
+examples:
+  - git rebase main
+  - git rebase -i HEAD~3
+proof:
+  steps: [2]
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git switch -qc topic; echo t > t; git add t; git commit -qm topic
+    git switch -q main; echo m > m; git add m; git commit -qm main
+    git switch -q topic; git rev-parse HEAD > ../before
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test "$(git branch --show-current)" = topic

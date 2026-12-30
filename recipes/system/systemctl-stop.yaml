@@ -1,0 +1,10 @@
+command: systemctl stop
+args: [units...]
+what: It stopped a service. It will start again at the next boot if it is enabled.
+undo: full
+steps:
+  - run: sudo systemctl start {units}
+    why: Start it again
+source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
+examples:
+  - sudo systemctl stop nginx

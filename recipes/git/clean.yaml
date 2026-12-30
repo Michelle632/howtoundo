@@ -1,0 +1,14 @@
+command: git clean
+flags: [-f|--force]
+not_flags: [-n]
+what: It permanently deleted files that Git was not tracking.
+undo: none
+steps:
+  - run: git fsck --lost-found
+    why: Only helps if you had staged one of those files before (look in .git/lost-found/other)
+caveat: Untracked files were never stored in Git. Check backups, or your editor's local history.
+next_time: Preview with `git clean -n`, or use `git stash -u` so you can change your mind.
+source: https://git-scm.com/docs/git-clean
+examples:
+  - git clean -fd
+  - git clean -f -x

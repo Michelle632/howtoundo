@@ -1,0 +1,2 @@
+value_flags:
+  anywhere: [-n, --namespace, --context, --kubeconfig, -l, --selector]

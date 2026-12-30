@@ -1,0 +1,11 @@
+command: git checkout .
+what: It overwrote every changed file here with the staged or committed version. Your unstaged edits were not saved anywhere.
+undo: none
+steps:
+  - run: git fsck --lost-found
+    why: If you had ever staged those edits, look for them in .git/lost-found/other
+caveat: Git never saw edits you did not stage. Check your editor's undo or local history (in VS Code, the Timeline panel).
+next_time: Run `git stash` instead. It clears your edits too, but you can get them back.
+source: https://git-scm.com/docs/git-checkout
+examples:
+  - git checkout .

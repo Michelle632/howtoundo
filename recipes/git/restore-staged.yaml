@@ -1,0 +1,18 @@
+command: git restore
+flags: [--staged|-S]
+not_flags: [--worktree|-W]
+args: [files...]
+value_flags: [--source, -s]
+what: It unstaged your changes. Your files were not modified.
+undo: full
+steps:
+  - run: git add {files}
+    why: Stage them again
+caveat: If you had staged only part of a file, pick those parts again with `git add -p`.
+source: https://git-scm.com/docs/git-restore
+examples:
+  - git restore --staged f
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first; echo b > f; git add f
+  check: test "$(git diff --cached --name-only)" = f

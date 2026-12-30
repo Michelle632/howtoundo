@@ -1,0 +1,14 @@
+command: npm uninstall
+not_flags: [-g|--global]
+args: [packages...]
+what: It removed packages from node_modules, package.json and package-lock.json.
+undo: full
+steps:
+  - run: git restore package.json package-lock.json
+    why: Bring back the committed versions of both files
+  - run: npm ci
+    why: Reinstall exactly what the lock file says
+caveat: Without Git, `npm install <package>` adds it back, but maybe in a newer version.
+source: https://docs.npmjs.com/cli/commands/npm-ci/
+examples:
+  - npm uninstall lodash

@@ -1,0 +1,13 @@
+command: npm publish
+what: It made a version of your package public. People may already have downloaded it.
+undo: partial
+steps:
+  - run: npm unpublish <package>@<version>
+    why: Within 72 hours, remove it, if no other public package depends on it
+  - run: npm deprecate <package>@<version> "Published by mistake"
+    why: After that, warn people who install it
+caveat: You can never use that version number again. If you published a secret, revoke it now.
+next_time: Check the contents first with `npm publish --dry-run`.
+source: https://docs.npmjs.com/policies/unpublish/
+examples:
+  - npm publish

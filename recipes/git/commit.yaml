@@ -1,0 +1,20 @@
+command: git commit
+not_flags: [--amend]
+value_flags: [-m, --message, -F, --author, --date]
+what: It recorded your staged changes as a new commit on the current branch.
+undo: full
+steps:
+  - run: git reset --soft HEAD~1
+    why: Remove the commit and keep its changes staged
+caveat: On the very first commit there is no HEAD~1. Use `git update-ref -d HEAD` there. If you already pushed, use `git revert HEAD` so you do not rewrite shared history.
+source: https://git-scm.com/docs/git-reset
+examples:
+  - git commit -m "oops"
+  - git commit -am "wip"
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git rev-parse HEAD > ../before; echo b > f; git add f
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test "$(git diff --cached --name-only)" = f

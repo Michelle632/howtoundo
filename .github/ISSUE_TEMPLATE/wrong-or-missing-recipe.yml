@@ -1,0 +1,16 @@
+name: Wrong or missing recipe
+description: A command has no recipe, or its advice is wrong
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: Leave out private names, paths and passwords.
+      placeholder: docker rename
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, or how is it undone?
+      description: If the advice was wrong, say what you expected. If you know the undo, describe it.

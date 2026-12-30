@@ -1,0 +1,16 @@
+command: chmod
+args: [mode, paths...]
+what: It changed file permissions. The old permissions were not saved.
+undo: partial
+steps:
+  - run: git diff
+    why: In a Git repository, see which files changed their executable bit
+  - run: find {paths} -type d -exec chmod 755 {} +
+    why: Give folders the usual permissions
+  - run: find {paths} -type f -exec chmod 644 {} +
+    why: Give files the usual permissions
+caveat: These are common defaults, not your old values. Scripts need 755, and private files such as SSH keys need 600. Do not use this on system folders such as /etc or /usr. Reinstall the packages or restore a backup there.
+source: https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
+examples:
+  - chmod -R 777 public
+  - chmod 600 file.txt

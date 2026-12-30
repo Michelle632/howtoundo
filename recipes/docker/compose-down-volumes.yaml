@@ -1,0 +1,12 @@
+command: docker compose down
+flags: [-v|--volumes]
+what: It deleted the project's containers, networks and volumes, including any database stored in them.
+undo: none
+steps:
+  - run: docker compose up -d
+    why: Start again with empty volumes. External volumes were not deleted
+caveat: The data in the volumes is gone unless you have a backup.
+next_time: Leave out -v. Plain `docker compose down` keeps your data.
+source: https://docs.docker.com/reference/cli/docker/compose/down/
+examples:
+  - docker compose down -v

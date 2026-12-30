@@ -1,0 +1,11 @@
+command: git gc
+flags: [--prune]
+what: It permanently deleted commits and files that nothing referred to, such as dropped stashes.
+undo: none
+steps:
+  - run: git reflog
+    why: Commits still listed here survived, so check whether yours is among them
+caveat: Pruned objects are gone from this copy. Another clone, a teammate or the server may still have the commit.
+source: https://git-scm.com/docs/git-gc
+examples:
+  - git gc --prune=now

@@ -1,0 +1,10 @@
+command: systemctl disable
+args: [units...]
+what: It stopped a service from starting at boot. With --now it also stopped it right away.
+undo: full
+steps:
+  - run: sudo systemctl enable {units}
+    why: Start it at boot again. Add --now if you used it before
+source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
+examples:
+  - systemctl disable nginx
