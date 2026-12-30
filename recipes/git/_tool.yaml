@@ -1,2 +1,7 @@
 value_flags:
   before: [-C, -c, --git-dir, --work-tree]
+where:
+  git: [-C, --git-dir, --work-tree]
+aliases:
+  git remote rm: git remote remove
+harmless: [status, log, show, diff, blame, grep, shortlog, describe, rev-parse, ls-files, ls-remote, tag, stash list, stash show, config list, config get]

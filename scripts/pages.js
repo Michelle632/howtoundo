@@ -1,5 +1,5 @@
 // Builds one static page per recipe, so that a search for "how to undo git merge" can land on the answer.
-import { lookup } from '../src/engine.js';
+import { lookup, title } from '../src/engine.js';
 import { REPO } from '../src/links.js';
 
 export const SITE = 'https://matrixlolz.github.io/howtoundo/';
@@ -8,12 +8,6 @@ const VERDICT = { full: 'Yes, you can undo this', partial: 'You can undo part of
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // Text between backticks becomes <code>
 const rich = (s) => s.split('`').map((part, i) => (i % 2 ? `<code>${esc(part)}</code>` : esc(part))).join('');
-
-/** "git push -f|--force|--force-with-lease" is shown as "git push --force" */
-export function title(r) {
-  const flags = (r.flags ?? []).map((f) => f.split('|')).map((names) => names.find((n) => n.startsWith('--')) ?? names[0]);
-  return [r.command, ...flags].join(' ');
-}
 
 const head = (heading, description, path, up) => `<!doctype html>
 <html lang="en">

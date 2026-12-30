@@ -5,6 +5,7 @@ undo: full
 steps:
   - run: sudo systemctl start {units}
     why: Start it again
+caveat: With --user, leave out sudo and add --user here too.
 source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 examples:
   - sudo systemctl stop nginx

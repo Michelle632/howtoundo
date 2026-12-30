@@ -1,6 +1,7 @@
 command: git push
-flags: [-f|--force|--force-with-lease]
+flags: [-f|--force|--force-with-lease|+]
 args: [remote, branch]
+refspec: branch
 what: It replaced the branch on the server with yours. Commits that were only there are no longer on that branch.
 undo: partial
 steps:
@@ -14,6 +15,7 @@ source: https://git-scm.com/docs/git-push
 examples:
   - git push --force origin main
   - git push -f
+  - git push origin +main
 proof:
   fill:
     old-sha: |

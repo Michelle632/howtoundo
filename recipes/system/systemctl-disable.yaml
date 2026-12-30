@@ -5,6 +5,7 @@ undo: full
 steps:
   - run: sudo systemctl enable {units}
     why: Start it at boot again. Add --now if you used it before
+caveat: With --user, leave out sudo and add --user here too.
 source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 examples:
   - systemctl disable nginx

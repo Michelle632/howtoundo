@@ -1,1 +1,3 @@
-aliases: [apt-get]
+aliases:
+  apt-get: apt
+harmless: [list, search, show, policy]

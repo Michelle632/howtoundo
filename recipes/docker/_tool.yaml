@@ -1,2 +1,18 @@
 value_flags:
   before: [-H, --host, --context, -c, --config]
+where:
+  docker: [-H, --host, --context, -c, --config]
+  docker compose: [-f, --file, -p, --project-name, --project-directory, --profile, --env-file]
+aliases:
+  docker-compose: docker compose
+  docker container kill: docker kill
+  docker container pause: docker pause
+  docker container rm: docker rm
+  docker container remove: docker rm
+  docker container run: docker run
+  docker container stop: docker stop
+  docker image pull: docker pull
+  docker image rm: docker rmi
+  docker image remove: docker rmi
+  docker volume remove: docker volume rm
+harmless: [ps, images, logs, inspect, stats, top, version, info, container ls, image ls, volume ls, network ls, compose ps, compose logs, compose config]

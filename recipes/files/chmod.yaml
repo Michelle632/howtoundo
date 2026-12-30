@@ -1,24 +1,23 @@
 command: chmod
+not_flags: [-R|--recursive]
 args: [mode, paths...]
 what: It changed file permissions. The old permissions were not saved.
 undo: partial
 steps:
-  - run: git diff
-    why: In a Git repository, see which files changed their executable bit
-  - run: find {paths} -type d -exec chmod 755 {} +
-    why: Give folders the usual permissions
-  - run: find {paths} -type f -exec chmod 644 {} +
-    why: Give files the usual permissions
-caveat: These are common defaults, not your old values. Scripts need 755, and private files such as SSH keys need 600. Do not use this on system folders such as /etc or /usr. Reinstall the packages or restore a backup there.
+  - run: ls -ld {paths}
+    why: See the permissions they have now
+  - run: chmod <old-mode> {paths}
+    why: Set the old mode again. Most files have 644, folders and scripts 755, and private files such as SSH keys 600
+caveat: You need to know the old mode. Neighbouring files or a similar machine can show it. For system files, reinstall the package or restore a backup.
 source: https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
 examples:
-  - chmod -R 777 public
   - chmod 600 file.txt
 proof:
   windows: false
-  steps: [2, 3]
+  fill:
+    old-mode: |
+      echo 644
   setup: |
-    mkdir public; echo a > public/f
+    echo a > file.txt; chmod 644 file.txt
   check: |
-    test "$(ls -ld public | cut -c1-10)" = drwxr-xr-x
-    test "$(ls -l public/f | cut -c1-10)" = -rw-r--r--
+    test "$(ls -l file.txt | cut -c1-10)" = -rw-r--r--

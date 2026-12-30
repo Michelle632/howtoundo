@@ -2,14 +2,10 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
-import { load } from './load.js';
+import { loadChecked } from './check.js';
 import { pages } from './pages.js';
 
-const { tools, recipes, errors } = load();
-if (errors.length) {
-  console.error(errors.join('\n'));
-  process.exit(1);
-}
+const { tools, recipes } = loadChecked();
 const json = JSON.stringify({
   tools,
   recipes: recipes.map(({ proof, examples, not_examples, ...r }) => ({ ...r, example: examples?.[0], proven: proof ? (proof.steps ?? r.steps.map((_, i) => i + 1)) : [] })),

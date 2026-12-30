@@ -1,2 +1,5 @@
 value_flags:
-  anywhere: [-n, --namespace, --context, --kubeconfig, -l, --selector]
+  anywhere: [-n, --namespace, --context, --cluster, --kubeconfig, -l, --selector]
+where:
+  kubectl: [-n, --namespace, --context, --cluster, --kubeconfig]
+harmless: [get, describe, logs, top, explain, version, diff, rollout status, rollout history]

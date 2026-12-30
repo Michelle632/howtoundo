@@ -11,7 +11,7 @@
     "build": "node scripts/build.js",
     "check": "node scripts/check.js",
     "prove": "node scripts/prove.js",
-    "test": "npm run build && npm run check && node --test && npm run prove",
+    "test": "npm run build && node --test && npm run prove",
     "prepare": "npm run build"
   },
   "keywords": ["undo", "cli", "terminal", "git", "docker", "kubernetes", "shell", "recovery"],

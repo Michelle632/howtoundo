@@ -1,5 +1,4 @@
 command: docker compose up
-value_flags: [-f, --file, -p, --project-name]
 what: It created the project's containers and networks and started them.
 undo: full
 steps:
@@ -9,6 +8,7 @@ caveat: Volumes and images stay. Changes that the programs made to your data, su
 source: https://docs.docker.com/reference/cli/docker/compose/down/
 examples:
   - docker compose up -d
+  - docker-compose -f prod.yml up -d
 proof:
   needs: docker
   setup: |

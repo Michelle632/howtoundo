@@ -4,12 +4,14 @@ what: It renamed a file and staged the rename.
 undo: full
 steps:
   - run: git mv {new} {old}
-    why: Rename it back
-caveat: If the target was a folder, the file is now inside it, so use `git mv <folder>/<file> <old-path>`.
+    why: If you gave it a new name, give it the old one back. If you moved it into a folder that already existed, this would rename the folder, so use the next step
+  - run: git mv {new}/<file> {old}
+    why: If you moved it into a folder that already existed, take it out again
 source: https://git-scm.com/docs/git-mv
 examples:
   - git mv old.txt new.txt
 proof:
+  steps: [1]
   setup: git init -q; echo a > old.txt; git add .; git commit -qm first
   check: |
     test -e old.txt

@@ -1,0 +1,5 @@
+value_flags:
+  anywhere: [-R, --repo]
+where:
+  gh pr: [-R, --repo]
+  gh issue: [-R, --repo]

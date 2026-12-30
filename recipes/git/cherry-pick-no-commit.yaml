@@ -1,0 +1,19 @@
+command: git cherry-pick
+flags: [-n|--no-commit]
+what: It copied a commit's changes into your files and staged them, without making a commit.
+undo: full
+steps:
+  - run: git reset --merge
+    why: Remove the copied changes and go back to your last commit
+caveat: If you had staged other changes before, the reset removes those too. If you already committed the result, use `git reset --keep HEAD~1`.
+source: https://git-scm.com/docs/git-reset
+examples:
+  - git cherry-pick -n topic
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git switch -qc topic; echo b > f; echo t > t; git add .; git commit -qm topic
+    git switch -q main; git rev-parse HEAD > ../before
+  check: |
+    test "$(git rev-parse HEAD)" = "$(cat ../before)"
+    test -z "$(git status --porcelain)"

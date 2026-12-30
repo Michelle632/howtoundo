@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { joinArgv, lookup } from '../src/engine.js';
+import { joinArgv, lookup, title } from '../src/engine.js';
 import { INIT } from '../src/shell.js';
 import { render } from '../src/render.js';
 
@@ -49,7 +49,7 @@ try {
 if (args[0] === '--list') {
   const rows = data.recipes.filter((r) => !args[1] || r.id.startsWith(`${args[1]}/`) || r.command.split(' ')[0] === args[1]);
   if (json) console.log(JSON.stringify(rows, null, 2));
-  else for (const r of rows) console.log(`${r.undo.padEnd(8)} ${[r.command, ...(r.flags ?? [])].join(' ')}`);
+  else for (const r of rows) console.log(`${r.undo.padEnd(8)} ${title(r)}`);
   process.exit(rows.length ? 0 : 1);
 }
 if (args[0].startsWith('-')) fail(`Unknown option ${args[0]}. Try: howtoundo --help`);

@@ -1,0 +1,23 @@
+command: git checkout
+not_flags: ['--', -b, -B, -f|--force, --orphan, -t|--track, -p|--patch]
+args: [commit, files...]
+min_args: 2
+what: It overwrote and staged your files with the version from another commit. Your branch did not change.
+undo: partial
+steps:
+  - run: git restore --source=HEAD --staged --worktree -- {files}
+    why: Bring back the version from your last commit
+caveat: Edits you had not committed are gone from the files. If you had staged them, `git fsck --lost-found` may find them.
+next_time: Run `git stash` first, if you have edits in those files.
+source: https://git-scm.com/docs/git-checkout
+examples:
+  - git checkout main src/app.js
+proof:
+  run: |
+    git checkout HEAD~1 f
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git commit -qam second
+  check: |
+    test "$(cat f)" = b
+    test -z "$(git status --porcelain)"

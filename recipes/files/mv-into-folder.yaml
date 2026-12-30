@@ -1,0 +1,25 @@
+command: mv
+not_flags: [-t|--target-directory]
+args: [files..., folder/]
+what: It moved files into a folder.
+undo: partial
+steps:
+  - run: mv -n -- {folder}/<file> <old-place>
+    why: Move each file back to where it was, without overwriting anything
+caveat: If the folder already had a file with the same name, that file was overwritten and is gone.
+next_time: Use `mv -i`, which asks before overwriting.
+source: https://www.gnu.org/software/coreutils/manual/html_node/mv-invocation.html
+examples:
+  - mv draft.txt docs/
+  - mv a.txt b.txt docs
+  - mv ../draft.txt .
+not_examples:
+  - mv draft.txt final.txt
+proof:
+  fill:
+    file: |
+      echo draft.txt
+    old-place: |
+      echo draft.txt
+  setup: mkdir docs; echo a > draft.txt
+  check: test "$(cat draft.txt)" = a && test ! -e docs/draft.txt

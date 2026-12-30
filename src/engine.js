@@ -4,7 +4,9 @@ const WRAPPERS = { sudo: ['-u', '-g', '-h', '-p'], doas: ['-u'], command: [], ti
 const NO_CHANGE_FLAGS = ['--help', '--dry-run', '-dry-run']; // terraform uses a single dash
 
 /** Split a shell line into simple commands, each an argv array. `> file` becomes its own [">", file]. */
-export function parse(line) {
+export const parse = (line) => split(line).map((c) => c.argv);
+
+function split(line) {
   const commands = [];
   let argv = [];
   let redirects = [];
@@ -78,26 +80,49 @@ export function parse(line) {
     } else push(c);
   }
   endCommand();
-  return commands.map(unwrap).filter((a) => a.length);
+  return commands.map(unwrap).filter((c) => c.argv.length);
 }
 
 /** Drop `FOO=bar`, `sudo -u x` and friends, and reduce /usr/bin/git to git. */
 function unwrap(argv) {
-  let a = [...argv];
+  const a = [...argv];
+  let sudo = false;
   for (;;) {
     while (/^[A-Za-z_]\w*=/.test(a[0] ?? '')) a.shift();
     const valueFlags = WRAPPERS[a[0]];
     if (!valueFlags || a.length === 1) break;
-    a.shift();
+    // "sudo -u someone" is not repeated in the steps, only plain sudo
+    if (a.shift() === 'sudo' && !a[0].startsWith('-')) sudo = true;
     while (a[0]?.startsWith('-')) if (valueFlags.includes(a.shift())) a.shift();
   }
   if (a.length) a[0] = a[0].split('/').pop() || a[0];
-  return a;
+  return { argv: a, sudo };
 }
 
-function readArgs(args, before, anywhere) {
+const startsWith = (words, start) => start.every((w, i) => words[i] === w);
+
+/** Replace another way to write a command, such as "npm i" or "docker-compose", by the usual one. */
+function expand(words, tools) {
+  for (const { aliases = {} } of Object.values(tools)) {
+    for (const [from, to] of Object.entries(aliases)) {
+      if (startsWith(words, from.split(' '))) return [...to.split(' '), ...words.slice(from.split(' ').length)];
+    }
+  }
+  return words;
+}
+
+/**
+ * `before` and `anywhere` list the flags that take a value. `where` lists the flags that say where a command runs,
+ * by the command they belong to. Those are returned in `places`, so that the undo runs in the same place.
+ */
+function readArgs(args, { before = [], anywhere = [] }, where) {
   const flags = new Set();
   const words = [];
+  const places = {};
+  const placeOf = (f) => Object.keys(where).find((command) => {
+    const sub = command.split(' ').slice(1);
+    return where[command].includes(f) && startsWith(words, sub) && (words.length === sub.length || anywhere.includes(f));
+  });
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--') {
@@ -105,19 +130,31 @@ function readArgs(args, before, anywhere) {
       words.push(...args.slice(i + 1));
       break;
     }
-    if (!a.startsWith('-') || a === '-') { words.push(a); continue; }
-    const takesValue = (f) => anywhere.includes(f) || (!words.length && before.includes(f));
+    if (!a.startsWith('-') || a === '-') {
+      if (/^[:+]./.test(a)) flags.add(a[0]); // `git push origin :topic` deletes, `+main` forces
+      words.push(a);
+      continue;
+    }
+    const takesValue = (f) => anywhere.includes(f) || (!words.length && before.includes(f)) || Boolean(placeOf(f));
     const name = a.split('=')[0];
     flags.add(name);
+    const place = placeOf(name) ?? (a.startsWith('--') ? undefined : placeOf(a.slice(0, 2)));
+    if (place) (places[place] ??= []).push(...(takesValue(a) ? args.slice(i, i + 2) : [a]));
     if (takesValue(a)) { i++; continue; }
-    if (a.startsWith('--') || takesValue(a.slice(0, 2))) {
+    if (a.startsWith('--') || takesValue(a.slice(0, 2)) || (name !== a && takesValue(name))) {
       if (!a.startsWith('--')) flags.add(a.slice(0, 2));
       continue;
     }
     for (const ch of name.slice(1)) flags.add(`-${ch}`); // -rf means -r -f
   }
-  return { flags, words };
+  return { flags, words, places };
 }
+
+/** "files..." takes several values, and "folder/" has to be a folder. Both are used without that ending. */
+export const argName = (spec) => spec.replace(/\.\.\.$|\/$/, '');
+
+// "docs/", "." and ".." are folders whatever is on the disk. So is the target of more than one file.
+const isFolder = (words, specs) => words.length > specs.length || (words.length > 1 && /(^|\/)\.{0,2}$/.test(words.at(-1)));
 
 const hasFlag = (flags, spec) => spec.split('|').some((f) => flags.has(f));
 
@@ -129,7 +166,7 @@ function bind(specs, words) {
   specs.forEach((spec, i) => {
     const take = i === variadic ? Math.max(0, rest.length - after) : 1;
     const got = rest.splice(0, take);
-    if (got.length) values[spec.replace('...', '')] = got;
+    if (got.length) values[argName(spec)] = spec.endsWith('/') ? got.map((w) => w.replace(/(.)\/+$/, '$1')) : got;
   });
   return values;
 }
@@ -148,25 +185,49 @@ export const joinArgv = (args) => args.map((a) => (a.startsWith('~') ? `'~'${a.s
 const fill = (text, values) =>
   text.replace(/\{([a-z][a-z_]*)\}/g, (_, name) => values[name]?.map(quote).join(' ') ?? `<${name}>`);
 
-function matchOne(argv, { recipes, tools }) {
-  const tool = Object.keys(tools).find((t) => t === argv[0] || tools[t].aliases?.includes(argv[0])) ?? argv[0];
-  const { before = [], anywhere = [] } = tools[tool]?.value_flags ?? {};
+/** Repeat the flags that say where the command ran, so that the undo does not hit another cluster or folder. */
+function inPlace(run, places) {
+  const commands = Object.keys(places).sort((a, b) => b.length - a.length);
+  return commands.reduce((step, c) => (`${step} `.startsWith(`${c} `) ? `${c} ${places[c].map(quote).join(' ')}${step.slice(c.length)}` : step), run);
+}
+
+function matchOne({ argv, sudo }, { recipes, tools }) {
+  const [tool, ...args] = expand(argv, tools);
+  const { value_flags = {}, where = {}, harmless: reads = [] } = tools[tool] ?? {};
+  if (tool === 'tar' && /^[a-zA-Z]/.test(args[0] ?? '')) args[0] = `-${args[0]}`; // `tar xzf` means `tar -xzf`
+  const read = (more = []) => {
+    const got = readArgs(args, { ...value_flags, anywhere: [...(value_flags.anywhere ?? []), ...more] }, where);
+    return { ...got, words: expand([tool, ...got.words], tools).slice(1) };
+  };
   let best = null;
   let harmless = false;
   for (const r of recipes) {
     const [name, ...sub] = r.command.split(' ');
     if (name !== tool) continue;
-    const { flags, words } = readArgs(argv.slice(1), before, [...anywhere, ...(r.value_flags ?? [])]);
+    const { flags, words, places } = read(r.value_flags);
     if (NO_CHANGE_FLAGS.some((f) => flags.has(f))) { harmless = true; continue; }
-    if (!sub.every((w, i) => words[i] === w)) continue;
+    if (!startsWith(words, sub)) continue;
     if (!(r.flags ?? []).every((f) => hasFlag(flags, f))) continue;
     if ((r.not_flags ?? []).some((f) => hasFlag(flags, f))) continue;
     if ((r.not_args ?? []).includes(words[sub.length])) continue;
-    const score = sub.length * 10 + (r.flags?.length ?? 0);
-    if (!best || score > best.score) best = { r, score, values: bind(r.args ?? [], words.slice(sub.length)) };
+    const specs = r.args ?? [];
+    const rest = words.slice(sub.length);
+    const needsFolder = specs.at(-1)?.endsWith('/') ?? false;
+    if (rest.length < (r.min_args ?? 0) || (needsFolder && !isFolder(rest, specs))) continue;
+    const score = sub.length * 10 + (r.flags?.length ?? 0) + (needsFolder || r.min_args ? 0.5 : 0);
+    if (!best || score > best.score) best = { r, score, places, values: bind(specs, rest) };
   }
-  if (!best) return { argv, tool, recipe: null, harmless, related: recipes.filter((r) => r.command.split(' ')[0] === tool).map((r) => r.id) };
-  const { r, values } = best;
+  if (!best) {
+    harmless ||= reads.some((c) => startsWith(read().words, c.split(' ')));
+    return { argv, tool, recipe: null, harmless, related: recipes.filter((r) => r.command.split(' ')[0] === tool).map((r) => r.id) };
+  }
+  const { r, places, values } = best;
+  // In `git push`, "+main", ":main" and "HEAD:main" all name the branch main on the server
+  if (values[r.refspec]) values[r.refspec] = values[r.refspec].map((w) => w.replace(/^(.*:|\+)(refs\/heads\/)?/, ''));
+  const step = (s) => {
+    const run = inPlace(fill(s.run, values), places);
+    return { ...s, run: sudo && run.startsWith(`${tool} `) ? `sudo ${run}` : run };
+  };
   return {
     argv,
     tool,
@@ -176,7 +237,7 @@ function matchOne(argv, { recipes, tools }) {
       what: r.what,
       undo: r.undo,
       proven: r.proven,
-      steps: r.steps.map((s) => ({ ...s, run: fill(s.run, values) })),
+      steps: r.steps.map(step),
       caveat: r.caveat,
       next_time: r.next_time,
       source: r.source,
@@ -184,7 +245,14 @@ function matchOne(argv, { recipes, tools }) {
   };
 }
 
+/** "git push -f|--force" is shown as "git push --force". Arguments are shown when they tell two recipes apart. */
+export function title(r) {
+  const flags = (r.flags ?? []).map((f) => f.split('|')).map((names) => names.find((n) => n.startsWith('--')) ?? names[0]);
+  const args = r.min_args > 1 || r.args?.at(-1).endsWith('/') ? r.args.map((a) => `<${argName(a)}>`) : [];
+  return [r.command, ...flags, ...args].join(' ');
+}
+
 /** Look up every command in a shell line. Undoing goes backwards, so the last command comes first. */
 export function lookup(line, data) {
-  return parse(line).map((argv) => matchOne(argv, data)).reverse();
+  return split(line).map((command) => matchOne(command, data)).reverse();
 }

@@ -1,7 +1,9 @@
 command: git config
 flags: [--global]
-not_flags: [--unset, --unset-all, --get, -l|--list, -e|--edit]
+not_flags: [--unset, --unset-all, --get, --get-all, --get-regexp, --add, --replace-all, --rename-section, --remove-section, -l|--list, -e|--edit]
+not_args: [get, set, unset, list, edit, rename-section, remove-section]
 args: [key, value]
+min_args: 2
 what: It changed a setting in your personal Git configuration.
 undo: partial
 steps:
@@ -11,6 +13,8 @@ caveat: Git does not keep the previous value. If you had one, set it again.
 source: https://git-scm.com/docs/git-config
 examples:
   - git config --global pull.rebase true
+not_examples:
+  - git config --global pull.rebase
 proof:
   setup: 'true'
   check: test -z "$(git config --global pull.rebase)"

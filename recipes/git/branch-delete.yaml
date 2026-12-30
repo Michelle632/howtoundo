@@ -1,7 +1,7 @@
 command: git branch
 flags: [-d|-D|--delete]
 not_flags: [-r|--remotes]
-args: [branch]
+args: [branch, more...]
 what: It deleted the branch name. The commits are still in the repository until Git cleans them up.
 undo: partial
 steps:
@@ -9,7 +9,7 @@ steps:
     why: Find the branch's last commit. Git also printed it when it deleted the branch, as "was <sha>"
   - run: git branch {branch} <sha>
     why: Create the branch again at that commit
-caveat: Do it soon. By default Git may remove unreachable commits after about 30 days.
+caveat: If you deleted several, repeat the second step for each. Do it soon. By default Git may remove unreachable commits after about 30 days.
 source: https://git-scm.com/docs/git-branch
 examples:
   - git branch -D topic

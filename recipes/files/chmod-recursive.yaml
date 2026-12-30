@@ -1,0 +1,27 @@
+command: chmod
+flags: [-R|--recursive]
+args: [mode, paths...]
+what: It changed the permissions of a folder and everything in it. The old permissions were not saved.
+undo: partial
+steps:
+  - run: git diff
+    why: In a Git repository, see which files changed their executable bit
+  - run: find <your-folder> -type d -exec chmod 755 {} +
+    why: If it was a folder of your own, give the folders in it the usual permissions
+  - run: find <your-folder> -type f -exec chmod 644 {} +
+    why: Give the files the usual permissions
+caveat: These are common defaults, not your old values. Scripts need 755, and private files such as SSH keys need 600. Never run this on /, /etc, /usr or another system folder, because the machine would stop working. Restore a backup there, or reinstall.
+source: https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
+examples:
+  - chmod -R 777 public
+proof:
+  fill:
+    your-folder: |
+      echo public
+  windows: false
+  steps: [2, 3]
+  setup: |
+    mkdir public; echo a > public/f
+  check: |
+    test "$(ls -ld public | cut -c1-10)" = drwxr-xr-x
+    test "$(ls -l public/f | cut -c1-10)" = -rw-r--r--

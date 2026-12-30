@@ -9,6 +9,8 @@ caveat: If what you typed was a file name and not a branch, Git overwrote that f
 source: https://git-scm.com/docs/git-checkout
 examples:
   - git checkout topic
+not_examples:
+  - git checkout main src/app.js
 proof:
   setup: |
     git init -q; git commit -q --allow-empty -m first; git branch topic

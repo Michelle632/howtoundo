@@ -4,7 +4,7 @@ undo: partial
 steps:
   - run: git stash
     why: If your files were clean before the pop, simply stash the changes again
-caveat: If you had other edits before the pop, they are now mixed together and will be stashed together. If the pop hit conflicts, Git kept the stash entry.
+caveat: If you had other edits before the pop, they are now mixed together and will be stashed together. If the stash held new files, use `git stash -u`. If the pop hit conflicts, Git kept the stash entry.
 source: https://git-scm.com/docs/git-stash
 examples:
   - git stash pop

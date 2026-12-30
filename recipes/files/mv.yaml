@@ -1,15 +1,19 @@
 command: mv
+not_flags: [-t|--target-directory]
 args: [old, new]
 what: It moved or renamed a file.
 undo: partial
 steps:
   - run: mv -n -- {new} {old}
-    why: Move it back, without overwriting anything
-caveat: If the target was a folder, the file is inside it, so move `<folder>/<file>` back. If the target was an existing file, that file was overwritten and is gone.
+    why: If you gave it a new name, give it the old one back. If you moved it into a folder that already existed, this would rename the folder, so use the next step
+  - run: mv -n -- {new}/<file> {old}
+    why: If you moved it into a folder that already existed, take it out again
+caveat: If the target was an existing file, that file was overwritten and is gone.
 next_time: Use `mv -i`, which asks before overwriting.
 source: https://www.gnu.org/software/coreutils/manual/html_node/mv-invocation.html
 examples:
   - mv draft.txt final.txt
 proof:
+  steps: [1]
   setup: echo a > draft.txt
   check: test "$(cat draft.txt)" = a && test ! -e final.txt

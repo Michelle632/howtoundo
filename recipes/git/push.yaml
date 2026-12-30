@@ -1,5 +1,5 @@
 command: git push
-not_flags: [-f|--force|--force-with-lease, -d|--delete, --mirror]
+not_flags: [-f|--force|--force-with-lease|+, '-d|--delete|:', --mirror]
 what: It uploaded your commits. Other people may already have them.
 undo: partial
 steps:

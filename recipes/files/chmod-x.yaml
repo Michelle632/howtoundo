@@ -1,0 +1,18 @@
+command: chmod +x
+not_flags: [-R|--recursive]
+args: [paths...]
+what: It made files executable, so that they can be run as programs.
+undo: full
+steps:
+  - run: chmod a-x {paths}
+    why: Make them ordinary files again
+caveat: Leave out any file that could already run before.
+source: https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html
+examples:
+  - chmod +x run.sh
+proof:
+  windows: false
+  setup: |
+    echo a > run.sh; chmod 644 run.sh
+  check: |
+    test ! -x run.sh

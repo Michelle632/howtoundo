@@ -5,7 +5,7 @@ undo: full
 steps:
   - run: sudo systemctl unmask {units}
     why: Allow it to start again
-caveat: If you used --now, the service was also stopped. Start it with `sudo systemctl start`.
+caveat: With --user, leave out sudo and add --user here too. If you used --now, the service was also stopped. Start it with `sudo systemctl start`.
 source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 examples:
   - sudo systemctl mask nginx

@@ -1,0 +1,2 @@
+tool: systemctl
+harmless: [status, list-units, list-unit-files, is-active, is-enabled, cat, show]

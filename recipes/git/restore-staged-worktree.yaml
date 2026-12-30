@@ -1,0 +1,23 @@
+command: git restore
+flags: [--staged|-S, --worktree|-W]
+args: [files...]
+value_flags: [--source, -s]
+what: It threw away both your staged and your unstaged changes to the files.
+undo: partial
+steps:
+  - run: git fsck --lost-found
+    why: Find what you had staged (look in .git/lost-found/other)
+caveat: Git never saw edits you did not stage. Check your editor's undo or local history (in VS Code, the Timeline panel).
+next_time: Run `git stash` instead. It clears your edits too, but you can get them back.
+source: https://git-scm.com/docs/git-restore
+examples:
+  - git restore --staged --worktree src/app.js
+  - git restore -SW .
+proof:
+  run: |
+    git restore --staged --worktree f
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git add f
+  check: |
+    grep -rqx b .git/lost-found/other

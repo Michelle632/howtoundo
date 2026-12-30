@@ -33,6 +33,48 @@ test('the more specific recipe wins', () => {
   assert.deepEqual(ids('kubectl -n prod delete pod x'), ['kubectl/delete']);
 });
 
+test('the undo runs in the same place as the command', () => {
+  const undo = (line) => first(line).steps.at(-1).run;
+  assert.equal(undo('kubectl create namespace demo --context prod'), 'kubectl --context prod delete namespace demo');
+  assert.equal(undo('kubectl -n=prod scale deployment/web --replicas=1'), 'kubectl -n=prod scale deployment/web --replicas=<previous>');
+  assert.equal(undo('git -C repo commit -C HEAD'), 'git -C repo reset --soft HEAD~1');
+  assert.equal(undo('docker --context prod compose -f a.yml -f b.yml up -d'), 'docker --context prod compose -f a.yml -f b.yml down');
+  assert.equal(undo('docker compose down -v'), 'docker compose up -d');
+  assert.equal(undo('terraform -chdir=infra state mv a.b a.c'), 'terraform -chdir=infra plan');
+  assert.equal(undo('gh pr close 4 -R me/repo'), 'gh pr -R me/repo reopen 4');
+  assert.equal(undo('kubectl --context "a; b" cordon n'), "kubectl --context 'a; b' uncordon n");
+  assert.equal(undo('sudo docker stop web'), 'sudo docker start web');
+  assert.equal(undo('sudo systemctl stop nginx'), 'sudo systemctl start nginx');
+});
+
+test('other ways to write a command find the same recipe', () => {
+  assert.deepEqual(ids('npm i left-pad'), ['npm/install']);
+  assert.deepEqual(ids('npm --prefix x i -g left-pad'), ['npm/install-global']);
+  assert.deepEqual(ids('docker-compose down -v'), ['docker/compose-down-volumes']);
+  assert.deepEqual(ids('docker image rm nginx'), ['docker/rmi']);
+  assert.deepEqual(ids('python3 -m pip install requests'), ['pip/install']);
+  assert.deepEqual(ids('tar xzf a.tgz'), ['files/tar-extract']);
+  assert.deepEqual(ids('terraform apply -destroy'), ['terraform/destroy']);
+});
+
+test('moving into a folder never offers to rename the folder', () => {
+  for (const line of ['mv a.txt docs/', 'mv a.txt ..', 'mv a b docs']) assert.deepEqual(ids(line), ['files/mv-into-folder'], line);
+  assert.equal(first('mv a.txt docs/').steps[0].run, 'mv -n -- docs/<file> <old-place>');
+  assert.deepEqual(ids('git mv a.txt docs/'), ['git/mv-into-folder']);
+  assert.deepEqual(ids('mv a.txt b.txt'), ['files/mv']);
+});
+
+test('git push refspecs', () => {
+  assert.deepEqual(ids('git push origin :topic'), ['git/push-delete']);
+  assert.equal(first('git push origin :topic').steps[0].run, 'git push origin topic');
+  for (const spec of ['+main', '+HEAD:main', '+x:refs/heads/main']) assert.equal(first(`git push origin ${spec}`).steps[0].run, 'git reflog show origin/main', spec);
+});
+
+test('commands that only read are not mistaken for changes', () => {
+  for (const line of ['git tag', 'git tag --contains v1', 'kubectl get pods', 'terraform plan']) assert.equal(lookup(line, data)[0].harmless, true, line);
+  assert.deepEqual(ids('git config --global user.name'), [null]);
+});
+
 test('chained commands are undone in reverse order', () => {
   assert.deepEqual(ids('git add . && git commit -m x && git push'), ['git/push', 'git/commit', 'git/add']);
 });

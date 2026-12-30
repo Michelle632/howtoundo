@@ -1,7 +1,8 @@
 command: git tag
-not_flags: [-d|--delete, -l|--list, -v|--verify]
+not_flags: [-d|--delete, -f|--force, -l|--list, -n, -v|--verify, --contains, --no-contains, --merged, --no-merged, --points-at, --sort, --format, --column]
 value_flags: [-m, --message, -F, -u]
 args: [tag]
+min_args: 1
 what: It created a tag.
 undo: full
 steps:
@@ -12,6 +13,9 @@ source: https://git-scm.com/docs/git-tag
 examples:
   - git tag v1.0
   - git tag -a v1.0 -m "Release"
+not_examples:
+  - git tag
+  - git tag --contains v1.0
 proof:
   setup: git init -q; git commit -q --allow-empty -m first
   check: test -z "$(git tag)"

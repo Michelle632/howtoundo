@@ -1,5 +1,6 @@
 command: cp
-args: [sources..., target]
+not_flags: [-t|--target-directory]
+args: [source, target]
 what: It copied files, overwriting any file already at the target.
 undo: partial
 steps:

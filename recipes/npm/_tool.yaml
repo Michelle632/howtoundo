@@ -1,2 +1,13 @@
 value_flags:
   anywhere: [--prefix, --registry, -w, --workspace]
+where:
+  npm: [--prefix]
+aliases:
+  npm i: npm install
+  npm add: npm install
+  npm un: npm uninstall
+  npm rm: npm uninstall
+  npm remove: npm uninstall
+  npm up: npm update
+  npm upgrade: npm update
+harmless: [ls, list, view, outdated, search]

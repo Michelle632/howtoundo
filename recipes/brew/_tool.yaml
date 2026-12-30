@@ -1,0 +1,4 @@
+aliases:
+  brew rm: brew uninstall
+  brew remove: brew uninstall
+harmless: [list, ls, info, search, outdated, deps, doctor]

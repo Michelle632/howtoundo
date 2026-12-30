@@ -1,5 +1,5 @@
 command: git revert
-not_flags: [--abort, --continue, --skip, --quit]
+not_flags: [-n|--no-commit, --abort, --continue, --skip, --quit]
 what: It added a new commit that reverses an older one.
 undo: full
 steps:

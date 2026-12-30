@@ -1,0 +1,5 @@
+where:
+  terraform: [-chdir]
+aliases:
+  terraform apply -destroy: terraform destroy
+harmless: [plan, show, validate, output, version, state list, state show]

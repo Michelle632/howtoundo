@@ -1,2 +1,9 @@
 value_flags:
-  anywhere: [-n, --namespace, -f, --values, --set, --version, --kube-context, --timeout]
+  anywhere: [-n, --namespace, -f, --values, --set, --version, --kube-context, --kubeconfig, --timeout]
+where:
+  helm: [-n, --namespace, --kube-context, --kubeconfig]
+aliases:
+  helm delete: helm uninstall
+  helm del: helm uninstall
+  helm un: helm uninstall
+harmless: [list, ls, status, history, get, show, search, template, version]

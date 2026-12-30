@@ -1,1 +1,6 @@
-aliases: [pip3]
+aliases:
+  pip3: pip
+  python -m pip: pip
+  python3 -m pip: pip
+  py -m pip: pip
+harmless: [list, show, freeze, check]

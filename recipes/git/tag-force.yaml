@@ -1,0 +1,24 @@
+command: git tag
+flags: [-f|--force]
+not_flags: [-d|--delete]
+value_flags: [-m, --message, -F, -u]
+args: [tag]
+min_args: 1
+what: It moved a tag that already existed to another commit.
+undo: partial
+steps:
+  - run: git update-ref refs/tags/{tag} <old-sha>
+    why: Point it at the old commit again. Git printed the hash, as "Updated tag ... (was <old-sha>)"
+caveat: If Git printed nothing, the tag is new, so delete it with `git tag -d <tag>`. If you lost the hash and had pushed the tag, delete it and run `git fetch origin tag <tag>`.
+source: https://git-scm.com/docs/git-tag
+examples:
+  - git tag -f v1.0
+proof:
+  fill:
+    old-sha: |
+      cat ../before
+  setup: |
+    git init -q; git commit -q --allow-empty -m first; git tag v1.0; git rev-parse v1.0 > ../before
+    git commit -q --allow-empty -m second
+  check: |
+    test "$(git rev-parse v1.0)" = "$(cat ../before)"

@@ -4,8 +4,8 @@ what: It joined another branch into yours.
 undo: full
 steps:
   - run: git merge --abort
-    why: If the merge stopped on conflicts, cancel it
-  - run: git reset --merge ORIG_HEAD
+    why: If the merge stopped on conflicts, or you used --no-commit, cancel it
+  - run: git reset --keep ORIG_HEAD
     why: If the merge finished, move your branch back to before it
 caveat: If Git said "Already up to date", nothing changed, so do not run the second step. If you already pushed the merge, use `git revert -m 1 <merge-commit>` instead.
 source: https://git-scm.com/docs/git-merge
