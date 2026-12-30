@@ -26,8 +26,8 @@ function prove(r, root) {
   // A proof can put its own tools in ./bin, as the pip ones do
   const env = { PATH: `${cwd}/bin:${PATH}`, HOME: home, KUBECONFIG, NODE_EXTRA_CA_CERTS, LC_ALL: 'C', GIT_CONFIG_NOSYSTEM: '1', GIT_EDITOR: 'true' };
   const { setup, check, run, fill = {}, steps: picked, needs, input = 'y' } = r.proof;
-  const sh = (script) => {
-    const res = spawnSync('bash', ['--norc', '-euo', 'pipefail', '-c', script], {
+  const sh = (script, options = ['-euo', 'pipefail']) => {
+    const res = spawnSync('bash', ['--norc', ...options, '-c', script], {
       cwd, env, encoding: 'utf8', timeout: needs ? 300_000 : 30_000, input: `${input}\n`.repeat(20),
     });
     return { ok: res.status === 0, out: `${res.stdout}${res.stderr}`.slice(-2000), stdout: res.stdout };
@@ -37,12 +37,16 @@ function prove(r, root) {
   const { recipe } = lookup(command, data)[0];
   if (recipe?.id !== r.id) return `"${command}" does not match this recipe`;
 
+  // `grep -q` stops reading at the first match, which can make the command before it fail.
+  // With pipefail a correct check would then fail now and then, so checks run without it.
+  const passes = () => sh(check, ['-eu']);
+
   let res = sh(setup);
   if (!res.ok) return `setup failed\n${res.out}`;
   res = sh(command);
   if (!res.ok) return `the command failed: ${command}\n${res.out}`;
   // The check must fail after the command, otherwise it would prove nothing.
-  if (sh(check).ok) return 'the check already passes before the undo, so it proves nothing';
+  if (passes().ok) return 'the check already passes before the undo, so it proves nothing';
 
   // "fill" finds the values that a person would look up, such as <sha>
   const found = {};
@@ -57,7 +61,7 @@ function prove(r, root) {
     res = sh(script);
     if (!res.ok) return `step failed: ${script}\n${res.out}`;
   }
-  res = sh(check);
+  res = passes();
   return res.ok ? null : `the check failed after the undo\n${res.out}`;
 }
 
