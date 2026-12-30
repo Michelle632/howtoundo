@@ -4,7 +4,7 @@ args: [target, link]
 what: It created a symbolic link.
 undo: full
 steps:
-  - run: unlink {link}
+  - run: unlink -- {link}
     why: Remove the link. The file it points to is not touched
 caveat: If you did not name the link, it has the same name as the target and is in the current folder. If you used -f, a file it replaced is gone.
 source: https://www.gnu.org/software/coreutils/manual/html_node/unlink-invocation.html

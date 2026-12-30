@@ -3,7 +3,7 @@ args: [files...]
 what: It deleted files directly, without using the trash.
 undo: none
 steps:
-  - run: git restore {files}
+  - run: git restore -- {files}
     why: If they were committed or staged in Git, get that version back
   - run: lsof +L1
     why: If a program still has a deleted file open, find it. On Linux you can copy it from /proc/<pid>/fd/<fd>

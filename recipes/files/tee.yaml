@@ -4,7 +4,7 @@ args: [files...]
 what: It emptied the files, then wrote its input into them.
 undo: none
 steps:
-  - run: git restore {files}
+  - run: git restore -- {files}
     why: If the old versions were committed or staged in Git, get them back
 caveat: The old contents were not saved. Check backups, or your editor's local history.
 next_time: Use `tee -a` to add to a file instead of replacing it.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { check } from '../scripts/check.js';
-import { lookup, parse, quote } from '../src/engine.js';
+import { joinArgv, lookup, parse, quote } from '../src/engine.js';
 import { newRecipeUrl } from '../src/links.js';
 
 const data = JSON.parse(readFileSync(new URL('../dist/recipes.json', import.meta.url)));
@@ -48,7 +48,15 @@ test('user text cannot inject shell syntax or terminal escapes into a step', () 
   assert.equal(quote("it's"), `'it'\\''s'`);
   assert.equal(quote('a*'), "'a*'");
   assert.equal(quote('x\x1b[31m'), "'x[31m'");
-  assert.equal(first(`mkdir 'x; curl evil'`).steps[0].run, `rmdir 'x; curl evil'`);
+  assert.equal(first(`mkdir 'x; curl evil'`).steps[0].run, `rmdir -- 'x; curl evil'`);
+});
+
+test('a home directory stays one, and a file named "~" never becomes one', () => {
+  const undo = (line) => first(line).steps[0].run;
+  assert.equal(undo('mkdir ~/reports'), 'rmdir -- ~/reports');
+  for (const line of ["mkdir '~'", 'mkdir "~"', 'mkdir \\~', joinArgv(['mkdir', '~'])]) assert.equal(undo(line), 'rmdir -- ./~', line);
+  assert.equal(undo('mkdir -- -p'), 'rmdir -- -p');
+  assert.equal(undo('mv -- a -f'), 'mv -n -- -f a');
 });
 
 test('harmless and unknown commands are told apart', () => {
@@ -73,7 +81,7 @@ test('the checker reports bad recipes', () => {
 test('CLI exit codes and JSON', () => {
   const run = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('../bin/howtoundo.js', import.meta.url)), ...a], { encoding: 'utf8' });
   assert.equal(run('git', 'add', 'my file').status, 0);
-  assert.match(run('git', 'add', 'my file').stdout, /restore --staged 'my file'/);
+  assert.match(run('git', 'add', 'my file').stdout, /restore --staged -- 'my file'/);
   assert.equal(run('nosuchtool').status, 1);
   assert.equal(run().status, 2);
   assert.equal(JSON.parse(run('--json', 'git push').stdout)[0].recipe.id, 'git/push');

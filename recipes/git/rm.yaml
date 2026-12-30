@@ -4,7 +4,7 @@ args: [files...]
 what: It deleted files and staged the deletion.
 undo: full
 steps:
-  - run: git restore --source=HEAD --staged --worktree {files}
+  - run: git restore --source=HEAD --staged --worktree -- {files}
     why: Bring the files back from the last commit
 caveat: This returns the last committed version. If you used -f on a file with newer edits, those edits are gone.
 source: https://git-scm.com/docs/git-restore

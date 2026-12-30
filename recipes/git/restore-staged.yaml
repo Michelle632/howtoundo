@@ -6,7 +6,7 @@ value_flags: [--source, -s]
 what: It unstaged your changes. Your files were not modified.
 undo: full
 steps:
-  - run: git add {files}
+  - run: git add -- {files}
     why: Stage them again
 caveat: If you had staged only part of a file, pick those parts again with `git add -p`.
 source: https://git-scm.com/docs/git-restore

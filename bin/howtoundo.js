@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { lookup, quote } from '../src/engine.js';
+import { joinArgv, lookup } from '../src/engine.js';
 import { INIT } from '../src/shell.js';
 import { render } from '../src/render.js';
 
@@ -55,7 +55,7 @@ if (args[0] === '--list') {
 if (args[0].startsWith('-')) fail(`Unknown option ${args[0]}. Try: howtoundo --help`);
 
 // One argument is a whole shell line; several were already split by the user's shell.
-const line = args.length === 1 ? args[0] : args.map(quote).join(' ');
+const line = args.length === 1 ? args[0] : joinArgv(args);
 const results = lookup(line, data);
 if (json) console.log(JSON.stringify(results, null, 2));
 else console.log(render(results, Boolean(process.stdout.isTTY) && !process.env.NO_COLOR));

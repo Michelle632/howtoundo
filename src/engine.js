@@ -11,6 +11,8 @@ export function parse(line) {
   let word = null;
   let redirect = null;
   const push = (s) => { word = (word ?? '') + s; };
+  // A quoted "~" is a file name, not the home directory. "./~" says the same without needing quotes.
+  const pushLiteral = (s) => push(word === null && s.startsWith('~') ? `./${s}` : s);
   const endWord = () => {
     if (word === null) return;
     if (redirect === null) argv.push(word);
@@ -34,17 +36,18 @@ export function parse(line) {
     if (c === "'") {
       const end = line.indexOf("'", i + 1);
       const stop = end === -1 ? line.length : end;
-      push(line.slice(i + 1, stop));
+      pushLiteral(line.slice(i + 1, stop));
       i = stop;
     } else if (c === '"') {
-      push('');
+      let text = '';
       for (i++; i < line.length && line[i] !== '"'; i++) {
         if (line[i] === '\\' && '"\\$`'.includes(line[i + 1])) i++;
-        push(line[i] ?? '');
+        text += line[i] ?? '';
       }
+      pushLiteral(text);
     } else if (c === '\\') {
       i++;
-      if (i < line.length && line[i] !== '\n') push(line[i]);
+      if (i < line.length && line[i] !== '\n') pushLiteral(line[i]);
     } else if (c === '$' && line[i + 1] === '(') {
       const start = i;
       let depth = 0;
@@ -138,6 +141,9 @@ export function quote(s) {
   // Globs stay quoted: a file really named "a*" must not turn into `rmdir a*`.
   return /^[\w@%+=:,./~^-]+$/.test(clean) ? clean : `'${clean.replaceAll("'", `'\\''`)}'`;
 }
+
+/** Join arguments that the user's shell already expanded, so a leading "~" left in one is literal. */
+export const joinArgv = (args) => args.map((a) => (a.startsWith('~') ? `'~'${a.slice(1) && quote(a.slice(1))}` : quote(a))).join(' ');
 
 const fill = (text, values) =>
   text.replace(/\{([a-z][a-z_]*)\}/g, (_, name) => values[name]?.map(quote).join(' ') ?? `<${name}>`);

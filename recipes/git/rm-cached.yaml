@@ -4,7 +4,7 @@ args: [files...]
 what: It told Git to stop tracking files. The files themselves are still on your disk.
 undo: full
 steps:
-  - run: git restore --staged {files}
+  - run: git restore --staged -- {files}
     why: Track them again
 source: https://git-scm.com/docs/git-rm
 examples:

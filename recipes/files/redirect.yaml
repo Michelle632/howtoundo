@@ -3,7 +3,7 @@ args: [file]
 what: It emptied the file, then wrote the command's output into it.
 undo: none
 steps:
-  - run: git restore {file}
+  - run: git restore -- {file}
     why: If the old version was committed or staged in Git, get it back
 caveat: The old contents were not saved. Check backups, or your editor's local history.
 next_time: Run `set -o noclobber` in your shell, so that > refuses to overwrite files.
