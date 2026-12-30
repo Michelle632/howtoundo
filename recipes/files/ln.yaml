@@ -11,5 +11,6 @@ source: https://www.gnu.org/software/coreutils/manual/html_node/unlink-invocatio
 examples:
   - ln -s real.txt shortcut.txt
 proof:
+  windows: false
   setup: echo a > real.txt
   check: test ! -L shortcut.txt && test -e real.txt

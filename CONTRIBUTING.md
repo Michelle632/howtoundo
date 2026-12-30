@@ -9,7 +9,7 @@ The most useful thing you can add is a recipe: one YAML file that says how to un
 3. Try the undo yourself.
 4. Open a pull request. The checks tell you if something is missing.
 
-To run the checks on your computer, use Node.js 20 or newer:
+To run the checks on your computer, use Node.js 20 or newer. On Windows, run them in Git Bash:
 
 ```sh
 npm install
@@ -67,6 +67,7 @@ A proof can also have these fields:
 | `run` | The command to run, if the first example does not suit a test |
 | `fill` | For each `<placeholder>` in the steps, a command that prints its value |
 | `input` | What to answer when a command asks a question. The default is `y` |
+| `windows` | Set it to `false` if the proof cannot work in Git Bash on Windows, for example because of file permissions |
 | `needs` | `network`, `sudo`, `systemd`, `docker`, `kubectl`, `terraform` or `brew` |
 
 Proofs with `needs` are skipped by `npm test`, because they change the machine or use the network. Our checks on GitHub run them. To run them yourself, use a throwaway machine: `npm run prove -- --with docker`.

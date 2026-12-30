@@ -15,6 +15,7 @@ examples:
   - chmod -R 777 public
   - chmod 600 file.txt
 proof:
+  windows: false
   steps: [2, 3]
   setup: |
     mkdir public; echo a > public/f

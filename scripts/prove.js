@@ -12,7 +12,8 @@ import { load } from './load.js';
 const { values, positionals } = parseArgs({ options: { with: { type: 'string', default: '' }, only: { type: 'boolean' } }, allowPositionals: true });
 const allowed = values.with.split(',');
 const data = load();
-const all = data.recipes.filter((r) => r.proof && r.id.startsWith(positionals[0] ?? ''));
+const here = (r) => !(process.platform === 'win32' && r.proof.windows === false);
+const all = data.recipes.filter((r) => r.proof && here(r) && r.id.startsWith(positionals[0] ?? ''));
 const todo = all.filter((r) => (!r.proof.needs && !values.only) || allowed.includes(r.proof.needs));
 
 function prove(r, root) {
