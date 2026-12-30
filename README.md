@@ -2,6 +2,8 @@
 
 **Type the command you regret. Get the way back.**
 
+[Try it in your browser](https://matrixlolz.github.io/howtoundo/)
+
 ```console
 $ howtoundo git reset --hard HEAD~1
 
@@ -79,7 +81,7 @@ examples:
   - docker pause web
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains the format, and [WANTED.md](WANTED.md) lists commands that still need a recipe.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the format, and the [good first issues](https://github.com/matrixlolz/howtoundo/labels/good%20first%20issue) walk you through one step by step. [WANTED.md](WANTED.md) lists more commands.
 
 ## Related tools
 
