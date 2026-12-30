@@ -19,4 +19,4 @@ proof:
     sudo systemctl daemon-reload
     true
   check: |
-    ! systemctl is-enabled htu-test | grep -q masked
+    test "$(systemctl is-enabled htu-test || true)" != masked
