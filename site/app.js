@@ -1,7 +1,7 @@
 import { lookup, quote } from './engine.js';
 import { newRecipeUrl } from './links.js';
 
-const VERDICT = { full: 'Yes, you can undo this', partial: 'Partly', none: 'No real undo' };
+const VERDICT = { full: 'Yes, you can undo this', partial: 'You can undo part of this', none: 'No real undo' };
 const input = document.querySelector('#q');
 const out = document.querySelector('#out');
 

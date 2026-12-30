@@ -3,7 +3,7 @@ import { REPO, newRecipeUrl } from './links.js';
 
 const VERDICT = {
   full: ['32', 'Yes, you can undo this.'],
-  partial: ['33', 'Partly. Read the caveat first.'],
+  partial: ['33', 'You can undo part of this. Read the caveat first.'],
   none: ['31', 'No real undo. Here is what can still help.'],
 };
 

@@ -3,7 +3,7 @@ import { lookup } from '../src/engine.js';
 import { REPO } from '../src/links.js';
 
 export const SITE = 'https://matrixlolz.github.io/howtoundo/';
-const VERDICT = { full: 'Yes, you can undo this', partial: 'Partly', none: 'No real undo' };
+const VERDICT = { full: 'Yes, you can undo this', partial: 'You can undo part of this', none: 'No real undo' };
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // Text between backticks becomes <code>

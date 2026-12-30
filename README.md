@@ -8,7 +8,7 @@
 $ howtoundo git reset --hard HEAD~1
 
 $ git reset --hard HEAD~1
-  Partly. Read the caveat first.
+  You can undo part of this. Read the caveat first.
   It moved your branch to another commit and overwrote your files to match it.
 
   # Bring back the commits you moved away from
