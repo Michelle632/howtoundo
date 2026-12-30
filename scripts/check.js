@@ -8,6 +8,7 @@ const FIELDS = {
   what: 'string', undo: 'string', steps: 'steps', caveat: 'string', next_time: 'string', source: 'string',
   examples: 'list', not_examples: 'list', proof: 'object',
 };
+const NEEDS = ['network', 'sudo', 'systemd', 'docker', 'kubectl', 'terraform', 'brew']; // keep in step with .github/workflows/test.yml
 const REQUIRED = ['command', 'what', 'undo', 'steps', 'source', 'examples'];
 
 export function check({ tools, recipes }) {
@@ -27,6 +28,7 @@ export function check({ tools, recipes }) {
       else if (type === 'object' && (typeof v?.setup !== 'string' || typeof v?.check !== 'string')) bad('"proof" needs "setup" and "check"');
     }
     if (errors.length > before) continue;
+    if (r.proof?.needs && !NEEDS.includes(r.proof.needs)) bad(`"proof.needs" must be one of ${NEEDS.join(', ')}`);
     if (!['full', 'partial', 'none'].includes(r.undo)) bad('"undo" must be full, partial or none');
     if (r.undo !== 'full' && !r.caveat) bad('say what is lost in "caveat" when undo is not full');
     if (!r.source.startsWith('https://')) bad('"source" must be an https link');

@@ -13,3 +13,11 @@ source: https://git-scm.com/docs/git-restore
 examples:
   - git restore src/app.js
   - git restore .
+proof:
+  run: |
+    git restore f
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git add f; echo c > f; git add f; echo d > f
+  check: |
+    grep -rqx b .git/lost-found/other

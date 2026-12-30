@@ -8,3 +8,14 @@ steps:
 source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 examples:
   - systemctl disable nginx
+proof:
+  needs: systemd
+  run: |
+    sudo systemctl disable htu-test
+  setup: |
+    printf '[Service]\nExecStart=/bin/sleep infinity\n[Install]\nWantedBy=multi-user.target\n' > htu-test.service
+    sudo install -D -m 644 htu-test.service /usr/local/lib/systemd/system/htu-test.service
+    sudo systemctl daemon-reload
+    sudo systemctl enable htu-test
+  check: |
+    systemctl is-enabled htu-test

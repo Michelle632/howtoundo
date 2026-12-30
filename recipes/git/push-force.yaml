@@ -14,3 +14,12 @@ source: https://git-scm.com/docs/git-push
 examples:
   - git push --force origin main
   - git push -f
+proof:
+  fill:
+    old-sha: |
+      git reflog show origin/main --format=%H | sed -n 2p
+  setup: |
+    git init -q --bare ../up; git clone -q ../up . 2>/dev/null; echo a > f; git add f; git commit -qm first; git push -qu origin main
+    echo b > f; git commit -qam second; git push -q; git rev-parse HEAD > ../before; git reset -q --hard HEAD~1; echo c > f; git commit -qam other
+  check: |
+    test "$(git --git-dir=../up rev-parse main)" = "$(cat ../before)"

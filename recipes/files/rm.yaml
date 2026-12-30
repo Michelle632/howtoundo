@@ -14,3 +14,9 @@ examples:
   - rm notes.txt
   - rm -rf build
   - sudo rm -r /srv/old
+proof:
+  steps: [1]
+  setup: |
+    git init -q; echo a > notes.txt; git add .; git commit -qm first
+  check: |
+    test "$(cat notes.txt)" = a

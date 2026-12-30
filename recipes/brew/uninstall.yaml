@@ -9,3 +9,11 @@ caveat: You get the current version. With --zap, a cask's settings and data were
 source: https://docs.brew.sh/Manpage
 examples:
   - brew uninstall ffmpeg
+proof:
+  needs: brew
+  run: |
+    brew uninstall hello
+  setup: |
+    brew install hello
+  check: |
+    brew list hello

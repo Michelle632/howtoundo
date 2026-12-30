@@ -22,3 +22,32 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+
+  # Proofs that need more than an empty folder. These machines are thrown away afterwards.
+  prove:
+    strategy:
+      fail-fast: false
+      matrix:
+        needs: [network, sudo, systemd, docker, kubectl, terraform, brew]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - if: matrix.needs == 'kubectl'
+        run: |
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          kind create cluster --wait 120s
+          echo "KUBECONFIG=$KUBECONFIG" >> "$GITHUB_ENV"
+      - if: matrix.needs == 'terraform'
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - if: matrix.needs == 'brew'
+        run: echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - run: node scripts/prove.js --with ${{ matrix.needs }} --only

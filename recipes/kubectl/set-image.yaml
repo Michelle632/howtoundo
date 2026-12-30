@@ -8,3 +8,14 @@ steps:
 source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/
 examples:
   - kubectl set image deployment/web app=web:v2
+proof:
+  needs: kubectl
+  run: |
+    kubectl set image deployment/web pause=registry.k8s.io/pause:3.10
+  setup: |
+    kubectl delete deployment web --ignore-not-found --wait
+    kubectl create deployment web --image=registry.k8s.io/pause:3.9 --replicas=3 --dry-run=client -o yaml > old.yaml
+    kubectl apply -f old.yaml
+    kubectl rollout status deployment/web --timeout=120s
+  check: |
+    test "$(kubectl get deployment web -o jsonpath={..image})" = registry.k8s.io/pause:3.9

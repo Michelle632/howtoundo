@@ -12,3 +12,11 @@ source: https://manpages.debian.org/stable/apt/apt.8.en.html
 examples:
   - sudo apt install nginx
   - sudo apt-get install -y nginx
+proof:
+  needs: sudo
+  run: |
+    sudo apt install hello
+  setup: |
+    sudo apt-get update -qq
+  check: |
+    ! dpkg -s hello

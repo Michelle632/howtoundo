@@ -9,3 +9,9 @@ source: https://man7.org/linux/man-pages/man8/shutdown.8.html
 examples:
   - sudo shutdown +10
   - shutdown -r 23:00
+proof:
+  needs: systemd
+  setup: |
+    true
+  check: |
+    test ! -e /run/systemd/shutdown/scheduled

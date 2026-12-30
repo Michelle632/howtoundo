@@ -8,3 +8,11 @@ steps:
 source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_uncordon/
 examples:
   - kubectl cordon node-1
+proof:
+  needs: kubectl
+  run: |
+    kubectl cordon kind-control-plane
+  setup: |
+    kubectl wait --for=condition=Ready node/kind-control-plane --timeout=120s
+  check: |
+    ! kubectl get node kind-control-plane -o jsonpath={.spec.unschedulable} | grep -q true

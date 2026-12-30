@@ -11,3 +11,15 @@ caveat: A tag can point to a newer image by now. An image you never pushed and c
 source: https://docs.docker.com/reference/cli/docker/image/rm/
 examples:
   - docker rmi nginx:1.27
+proof:
+  needs: docker
+  steps: [1]
+  run: |
+    docker rmi hello-world:latest
+  fill:
+    image: |
+      echo hello-world:latest
+  setup: |
+    docker pull -q hello-world:latest
+  check: |
+    docker image inspect hello-world:latest

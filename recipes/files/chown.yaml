@@ -11,3 +11,16 @@ caveat: You need to know the old owner. Neighbouring files or a similar machine 
 source: https://www.gnu.org/software/coreutils/manual/html_node/chown-invocation.html
 examples:
   - sudo chown -R me:me /srv/app
+proof:
+  needs: sudo
+  run: |
+    sudo chown nobody f
+  fill:
+    old-owner: |
+      id -un
+    old-group: |
+      id -gn
+  setup: |
+    echo a > f
+  check: |
+    test "$(stat -c %U f)" = "$(id -un)"

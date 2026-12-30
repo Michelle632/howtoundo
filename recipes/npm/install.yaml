@@ -12,3 +12,10 @@ caveat: The first step also drops other uncommitted edits to those two files. Wi
 source: https://docs.npmjs.com/cli/commands/npm-ci/
 examples:
   - npm install left-pad
+proof:
+  needs: network
+  setup: |
+    git init -q; npm init -y >/dev/null; echo node_modules > .gitignore; npm install --silent lodash
+    git add .; git commit -qm first
+  check: |
+    test ! -e node_modules/left-pad && ! grep -q left-pad package.json && test -e node_modules/lodash

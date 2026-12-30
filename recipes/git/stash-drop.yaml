@@ -11,3 +11,12 @@ source: https://git-scm.com/docs/git-stash
 examples:
   - git stash drop
   - git stash drop stash@{1}
+proof:
+  fill:
+    sha: |
+      git fsck --unreachable --no-reflogs | awk '/commit/ {print $3}' | xargs git log --no-walk --merges --format=%H
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git stash -q
+  check: |
+    test "$(cat f)" = b

@@ -9,3 +9,11 @@ caveat: Files written inside a container and not in a volume are gone.
 source: https://docs.docker.com/reference/cli/docker/compose/down/
 examples:
   - docker compose down
+proof:
+  needs: docker
+  setup: |
+    printf 'services:\n  app:\n    image: busybox\n    command: sh -c "cat /d/f; sleep 1000"\n    volumes: ["data:/d"]\nvolumes:\n  data:\n' > compose.yaml
+    docker compose up -d
+    docker compose exec -T app sh -c 'echo kept > /d/f'
+  check: |
+    test "$(docker compose exec -T app cat /d/f)" = kept

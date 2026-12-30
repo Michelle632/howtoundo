@@ -9,3 +9,11 @@ caveat: Pods that moved do not move back by themselves. Data in emptyDir volumes
 source: https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
 examples:
   - kubectl drain node-1 --ignore-daemonsets
+proof:
+  needs: kubectl
+  run: |
+    kubectl drain kind-control-plane --ignore-daemonsets --delete-emptydir-data --force
+  setup: |
+    kubectl wait --for=condition=Ready node/kind-control-plane --timeout=120s
+  check: |
+    ! kubectl get node kind-control-plane -o jsonpath={.spec.unschedulable} | grep -q true

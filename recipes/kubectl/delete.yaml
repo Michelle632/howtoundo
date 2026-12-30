@@ -12,3 +12,15 @@ source: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
 examples:
   - kubectl delete deployment web
   - kubectl delete -f app.yaml -n prod
+proof:
+  needs: kubectl
+  steps: [1]
+  fill:
+    file: |
+      echo old.yaml
+  setup: |
+    kubectl delete deployment web --ignore-not-found --wait
+    kubectl create deployment web --image=registry.k8s.io/pause:3.9 --replicas=3 --dry-run=client -o yaml > old.yaml
+    kubectl apply -f old.yaml
+  check: |
+    kubectl get deployment web

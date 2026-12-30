@@ -10,3 +10,11 @@ steps:
 source: https://docs.brew.sh/Manpage
 examples:
   - brew install ffmpeg
+proof:
+  needs: brew
+  run: |
+    brew install hello
+  setup: |
+    true
+  check: |
+    ! brew list hello

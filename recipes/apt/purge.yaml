@@ -11,3 +11,11 @@ caveat: Your changes to the settings files in /etc are gone unless you have a ba
 source: https://manpages.debian.org/stable/apt/apt.8.en.html
 examples:
   - sudo apt purge nginx
+proof:
+  needs: sudo
+  run: |
+    sudo apt purge hello
+  setup: |
+    sudo apt-get update -qq; sudo apt-get install -y hello
+  check: |
+    dpkg -s hello | grep -q "Status: install ok installed"

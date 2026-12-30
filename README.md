@@ -24,7 +24,7 @@ It covers git, docker, kubectl, npm, pip, apt, brew, systemctl, terraform and ev
 
 - **It is honest.** Every answer is marked as undoable, partly undoable or not undoable, and says what you lose.
 - **It never runs anything.** It prints advice and works offline.
-- **Its answers are tested.** Many recipes include a proof. Our tests run the command, run the undo, and check that everything came back.
+- **Its answers are tested.** Most recipes include a proof. Our tests run the command, run the undo, and check that everything came back.
 
 ## Try it
 

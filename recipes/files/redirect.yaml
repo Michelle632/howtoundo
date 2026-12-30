@@ -10,3 +10,8 @@ next_time: Run `set -o noclobber` in your shell, so that > refuses to overwrite 
 source: https://www.gnu.org/software/bash/manual/html_node/Redirections.html
 examples:
   - 'echo hi > notes.txt'
+proof:
+  setup: |
+    git init -q; echo a > notes.txt; git add .; git commit -qm first
+  check: |
+    test "$(cat notes.txt)" = a

@@ -14,3 +14,9 @@ source: https://pip.pypa.io/en/stable/cli/pip_uninstall/
 examples:
   - pip install requests
   - pip3 install -r requirements.txt
+proof:
+  needs: network
+  setup: |
+    python3 -m venv .venv; ln -s .venv/bin bin
+  check: |
+    ! pip show requests

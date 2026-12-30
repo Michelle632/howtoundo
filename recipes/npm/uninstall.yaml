@@ -12,3 +12,10 @@ caveat: Without Git, `npm install <package>` adds it back, but maybe in a newer 
 source: https://docs.npmjs.com/cli/commands/npm-ci/
 examples:
   - npm uninstall lodash
+proof:
+  needs: network
+  setup: |
+    git init -q; npm init -y >/dev/null; echo node_modules > .gitignore; npm install --silent lodash
+    git add .; git commit -qm first
+  check: |
+    test -e node_modules/lodash && grep -q lodash package.json

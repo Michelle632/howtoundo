@@ -10,3 +10,14 @@ steps:
 source: https://docs.npmjs.com/cli/commands/npm-uninstall/
 examples:
   - npm install -g typescript
+proof:
+  needs: network
+  run: |
+    npm install -g semver
+  fill:
+    package: |
+      echo semver
+  setup: |
+    echo "prefix=$HOME/global" > ~/.npmrc; mkdir -p ~/global/lib
+  check: |
+    test ! -e ~/global/lib/node_modules/semver

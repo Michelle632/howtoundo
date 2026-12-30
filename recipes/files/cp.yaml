@@ -10,3 +10,8 @@ next_time: Use `cp -i`, which asks before overwriting.
 source: https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html
 examples:
   - cp a.txt b.txt
+proof:
+  setup: |
+    echo a > a.txt
+  check: |
+    test -e a.txt && test ! -e b.txt

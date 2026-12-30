@@ -14,3 +14,12 @@ source: https://git-scm.com/docs/git-branch
 examples:
   - git branch -D topic
   - git branch -d topic
+proof:
+  fill:
+    sha: |
+      git reflog --format='%H %gs' | awk '/commit: second/ {print $1}'
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    git switch -qc topic; echo b > f; git commit -qam second; git rev-parse HEAD > ../before; git switch -q main
+  check: |
+    test "$(git rev-parse topic)" = "$(cat ../before)"

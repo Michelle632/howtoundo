@@ -9,3 +9,14 @@ caveat: If you used --now, the service was also stopped. Start it with `sudo sys
 source: https://www.freedesktop.org/software/systemd/man/latest/systemctl.html
 examples:
   - sudo systemctl mask nginx
+proof:
+  needs: systemd
+  run: |
+    sudo systemctl mask htu-test
+  setup: |
+    printf '[Service]\nExecStart=/bin/sleep infinity\n[Install]\nWantedBy=multi-user.target\n' > htu-test.service
+    sudo install -D -m 644 htu-test.service /usr/local/lib/systemd/system/htu-test.service
+    sudo systemctl daemon-reload
+    true
+  check: |
+    ! systemctl is-enabled htu-test | grep -q masked

@@ -10,3 +10,10 @@ caveat: The program had no chance to save its work. If the container was started
 source: https://docs.docker.com/reference/cli/docker/container/kill/
 examples:
   - docker kill web
+proof:
+  needs: docker
+  setup: |
+    docker rm -f web db >/dev/null 2>&1 || true
+    docker run -d --name web busybox sleep 1000
+  check: |
+    docker inspect -f "{{.State.Status}}" web | grep -qx running

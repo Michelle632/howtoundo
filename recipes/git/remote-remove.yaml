@@ -11,3 +11,11 @@ caveat: Git does not keep the URL. Branch upstream settings are lost too, so set
 source: https://git-scm.com/docs/git-remote
 examples:
   - git remote remove origin
+proof:
+  fill:
+    url: |
+      realpath ../up
+  setup: |
+    git init -q --bare ../up; git clone -q ../up . 2>/dev/null; echo a > f; git add f; git commit -qm first; git push -qu origin main
+  check: |
+    git rev-parse -q --verify origin/main

@@ -8,3 +8,10 @@ steps:
 source: https://docs.docker.com/reference/cli/docker/container/unpause/
 examples:
   - docker pause web
+proof:
+  needs: docker
+  setup: |
+    docker rm -f web db >/dev/null 2>&1 || true
+    docker run -d --name web busybox sleep 1000
+  check: |
+    docker inspect -f "{{.State.Status}}" web | grep -qx running

@@ -10,3 +10,9 @@ caveat: You get the newest version, not always the one you had. Add ==<version> 
 source: https://pip.pypa.io/en/stable/cli/pip_install/
 examples:
   - pip uninstall requests
+proof:
+  needs: network
+  setup: |
+    python3 -m venv .venv; ln -s .venv/bin bin; .venv/bin/pip install -q requests
+  check: |
+    pip show requests

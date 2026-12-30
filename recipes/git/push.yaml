@@ -12,3 +12,12 @@ source: https://git-scm.com/docs/git-revert
 examples:
   - git push
   - git push origin main
+proof:
+  fill:
+    sha: |
+      git rev-parse HEAD
+  setup: |
+    git init -q --bare ../up; git clone -q ../up . 2>/dev/null; echo a > f; git add f; git commit -qm first; git push -qu origin main
+    echo b > f; git commit -qam second
+  check: |
+    test "$(git --git-dir=../up show main:f)" = a && test "$(git --git-dir=../up rev-list --count main)" -eq 3

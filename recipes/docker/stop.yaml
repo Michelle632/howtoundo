@@ -10,3 +10,11 @@ caveat: If the container was started with --rm, it was deleted when it stopped.
 source: https://docs.docker.com/reference/cli/docker/container/start/
 examples:
   - docker stop web db
+proof:
+  needs: docker
+  setup: |
+    docker rm -f web db >/dev/null 2>&1 || true
+    docker run -d --name web busybox sleep 1000
+    docker run -d --name db busybox sleep 1000
+  check: |
+    docker inspect -f "{{.State.Status}}" web | grep -qx running && docker inspect -f "{{.State.Status}}" db | grep -qx running

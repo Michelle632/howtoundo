@@ -10,3 +10,11 @@ steps:
 source: https://manpages.debian.org/stable/apt/apt.8.en.html
 examples:
   - sudo apt remove nginx
+proof:
+  needs: sudo
+  run: |
+    sudo apt remove hello
+  setup: |
+    sudo apt-get update -qq; sudo apt-get install -y hello
+  check: |
+    dpkg -s hello | grep -q "Status: install ok installed"

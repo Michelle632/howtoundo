@@ -12,3 +12,18 @@ caveat: Resources that were destroyed or replaced come back empty. Terraform doe
 source: https://developer.hashicorp.com/terraform/cli/commands/apply
 examples:
   - terraform apply -auto-approve
+proof:
+  needs: terraform
+  input: 'yes'
+  fill:
+    sha: |
+      git rev-parse HEAD
+  setup: |
+    git init -q; printf '.terraform*\n*.tfstate*\n' > .gitignore
+    printf 'resource "terraform_data" "a" { input = "one" }\noutput "v" { value = terraform_data.a.output }\n' > main.tf
+    git add .; git commit -qm one
+    terraform init -input=false >/dev/null
+    terraform apply -auto-approve >/dev/null
+    sed -i.bak s/one/two/ main.tf; rm main.tf.bak; git commit -qam two
+  check: |
+    test "$(terraform output -raw v)" = one

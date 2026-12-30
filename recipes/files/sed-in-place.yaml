@@ -14,3 +14,13 @@ source: https://www.gnu.org/software/sed/manual/html_node/Command_002dLine-Optio
 examples:
   - sed -i s/foo/bar/ config.txt
   - sed -i.bak s/foo/bar/ config.txt
+proof:
+  run: |
+    sed -i.bak s/foo/bar/ config.txt
+  fill:
+    file: |
+      echo config.txt
+  setup: |
+    git init -q; echo foo > config.txt; git add .; git commit -qm first
+  check: |
+    test "$(cat config.txt)" = foo

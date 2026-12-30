@@ -57,7 +57,19 @@ proof:
   check: test -e old.txt
 ```
 
-The test runs `setup`, then the first example, then the steps, then `check`. The check has to fail before the undo and pass after it. Use `steps: [2]` if only some of the steps apply.
+The test runs `setup`, then the first example, then the steps, then `check`. The check has to fail before the undo and pass after it.
+
+A proof can also have these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `steps` | Which steps to run, such as `[2]`, if they do not all apply |
+| `run` | The command to run, if the first example does not suit a test |
+| `fill` | For each `<placeholder>` in the steps, a command that prints its value |
+| `input` | What to answer when a command asks a question. The default is `y` |
+| `needs` | `network`, `sudo`, `systemd`, `docker`, `kubectl`, `terraform` or `brew` |
+
+Proofs with `needs` are skipped by `npm test`, because they change the machine or use the network. Our checks on GitHub run them. To run them yourself, use a throwaway machine: `npm run prove -- --with docker`.
 
 ## What makes a good recipe
 

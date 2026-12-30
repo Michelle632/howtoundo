@@ -9,3 +9,9 @@ next_time: Run `git stash` instead. It clears your edits too, but you can get th
 source: https://git-scm.com/docs/git-checkout
 examples:
   - git checkout .
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first
+    echo b > f; git add f; echo c > f; git add f; echo d > f
+  check: |
+    grep -rqx b .git/lost-found/other
