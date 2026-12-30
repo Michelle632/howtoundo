@@ -214,7 +214,7 @@ function matchOne({ argv, sudo }, { recipes, tools }) {
     const rest = words.slice(sub.length);
     const needsFolder = specs.at(-1)?.endsWith('/') ?? false;
     if (rest.length < (r.min_args ?? 0) || (needsFolder && !isFolder(rest, specs))) continue;
-    const score = sub.length * 10 + (r.flags?.length ?? 0) + (needsFolder || r.min_args ? 0.5 : 0);
+    const score = sub.length * 10 + (r.flags?.length ?? 0) + (needsFolder ? 0.5 : 0) + (r.min_args ?? 0) / 10;
     if (!best || score > best.score) best = { r, score, places, values: bind(specs, rest) };
   }
   if (!best) {

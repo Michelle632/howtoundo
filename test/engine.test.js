@@ -55,6 +55,8 @@ test('other ways to write a command find the same recipe', () => {
   assert.deepEqual(ids('python3 -m pip install requests'), ['pip/install']);
   assert.deepEqual(ids('tar xzf a.tgz'), ['files/tar-extract']);
   assert.deepEqual(ids('terraform apply -destroy'), ['terraform/destroy']);
+  assert.deepEqual(ids('./manage.py migrate'), ['django/migrate']);
+  assert.deepEqual(ids('bundle exec rails g model User'), ['rails/generate']);
 });
 
 test('moving into a folder never offers to rename the folder', () => {
@@ -68,6 +70,12 @@ test('git push refspecs', () => {
   assert.deepEqual(ids('git push origin :topic'), ['git/push-delete']);
   assert.equal(first('git push origin :topic').steps[0].run, 'git push origin topic');
   for (const spec of ['+main', '+HEAD:main', '+x:refs/heads/main']) assert.equal(first(`git push origin ${spec}`).steps[0].run, 'git reflog show origin/main', spec);
+});
+
+test('the recipe that asks for more arguments wins', () => {
+  assert.deepEqual(ids('sudo adduser ann'), ['system/adduser']);
+  assert.deepEqual(ids('sudo adduser ann sudo'), ['system/adduser-to-group']);
+  assert.equal(first('sudo usermod -aG docker ann').steps[0].run, 'sudo gpasswd -d ann docker');
 });
 
 test('commands that only read are not mistaken for changes', () => {
