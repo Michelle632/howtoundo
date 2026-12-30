@@ -47,7 +47,7 @@ try {
 }
 
 if (args[0] === '--list') {
-  const rows = data.recipes.filter((r) => !args[1] || r.id.startsWith(`${args[1]}/`));
+  const rows = data.recipes.filter((r) => !args[1] || r.id.startsWith(`${args[1]}/`) || r.command.split(' ')[0] === args[1]);
   if (json) console.log(JSON.stringify(rows, null, 2));
   else for (const r of rows) console.log(`${r.undo.padEnd(8)} ${[r.command, ...(r.flags ?? [])].join(' ')}`);
   process.exit(rows.length ? 0 : 1);

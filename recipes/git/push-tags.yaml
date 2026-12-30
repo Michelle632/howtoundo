@@ -1,0 +1,21 @@
+command: git push
+flags: [--tags]
+args: [remote]
+what: It uploaded all of your local tags.
+undo: partial
+steps:
+  - run: git push {remote} --delete <tag>
+    why: Delete each tag you did not want to share
+caveat: Copies that other people already fetched will stay. A tag may also have started a release or a deployment.
+source: https://git-scm.com/docs/git-push
+examples:
+  - git push origin --tags
+proof:
+  fill:
+    tag: |
+      echo v1.0
+  setup: |
+    git init -q --bare ../up; git init -q; git remote add origin ../up
+    git commit -q --allow-empty -m first; git tag v1.0; git push -q origin main
+  check: |
+    test -z "$(git ls-remote --tags origin)"

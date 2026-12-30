@@ -1,0 +1,19 @@
+command: kubectl create
+not_flags: [-f|--filename, -k|--kustomize]
+not_args: [secret, service, token]
+args: [kind, name]
+what: It created a new resource in the cluster.
+undo: full
+steps:
+  - run: kubectl delete {kind} {name}
+    why: Delete it
+caveat: Deleting a namespace deletes everything inside it, including things added since.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_delete/
+examples:
+  - kubectl create namespace demo
+proof:
+  needs: kubectl
+  setup: |
+    kubectl delete namespace demo --ignore-not-found --wait
+  check: |
+    ! kubectl get namespace demo

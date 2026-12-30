@@ -1,0 +1,29 @@
+command: pip install
+flags: [-U|--upgrade]
+value_flags: [-r, --requirement, -e, --editable, -c, --constraint, -i, --index-url, -t, --target]
+args: [packages...]
+what: It replaced packages with newer versions, and maybe some of their dependencies too.
+undo: partial
+steps:
+  - run: pip install <package>==<old-version>
+    why: Install the old version again. pip printed it as "Successfully uninstalled <package>-<version>"
+  - run: pip check
+    why: See whether the packages still fit together
+caveat: pip does not record old versions. If the output is gone, look in a requirements or lock file.
+next_time: Save the versions first with `pip freeze > before.txt`. Then `pip install -r before.txt` brings them back.
+source: https://pip.pypa.io/en/stable/cli/pip_install/
+examples:
+  - pip install --upgrade requests
+proof:
+  needs: network
+  run: |
+    pip install --upgrade six
+  fill:
+    package: |
+      echo six
+    old-version: |
+      echo 1.15.0
+  setup: |
+    python3 -m venv .venv; ln -s .venv/bin bin; .venv/bin/pip install -q six==1.15.0
+  check: |
+    test "$(pip show six | sed -n 's/^Version: //p')" = 1.15.0

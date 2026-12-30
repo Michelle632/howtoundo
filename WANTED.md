@@ -36,13 +36,12 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `git lfs track`
 - `kubectl patch`
 - `kubectl taint`
-- `helm install`, `helm upgrade` and `helm uninstall`
 - `terraform state mv`
 - `pacman -S`, `pacman -R` and `pacman -Syu`
 - `dnf install` (look at `dnf history undo`)
 - `apt upgrade`
 - `brew upgrade`
-- `yarn add` and `pnpm add`
+- `pnpm add`
 - `cargo publish` and `cargo yank`
 - `gem push`
 - `conda install` (look at conda revisions)

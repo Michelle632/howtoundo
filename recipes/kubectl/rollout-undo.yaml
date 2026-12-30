@@ -1,0 +1,21 @@
+command: kubectl rollout undo
+args: [resource]
+what: It went back to an earlier version of a workload.
+undo: full
+steps:
+  - run: kubectl rollout undo {resource}
+    why: Go back to the version you just left
+caveat: If there were other rollouts since, choose the version with `kubectl rollout history` and `--to-revision`.
+source: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/
+examples:
+  - kubectl rollout undo deployment/web
+proof:
+  needs: kubectl
+  setup: |
+    kubectl delete deployment web --ignore-not-found --wait
+    kubectl create deployment web --image=registry.k8s.io/pause:3.9
+    kubectl rollout status deployment/web --timeout=120s
+    kubectl set image deployment/web pause=registry.k8s.io/pause:3.10
+    kubectl rollout status deployment/web --timeout=120s
+  check: |
+    test "$(kubectl get deployment web -o jsonpath={..image})" = registry.k8s.io/pause:3.10

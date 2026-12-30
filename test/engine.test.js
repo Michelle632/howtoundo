@@ -78,3 +78,23 @@ test('CLI exit codes and JSON', () => {
   assert.equal(run().status, 2);
   assert.equal(JSON.parse(run('--json', 'git push').stdout)[0].recipe.id, 'git/push');
 });
+
+test('an unknown command of a known tool points to related ones', () => {
+  const [res] = lookup('docker frobnicate', data);
+  assert.equal(res.recipe, null);
+  assert.ok(res.related.includes('docker/stop'));
+});
+
+test('forced and squashed variants do not get the plain answer', () => {
+  assert.deepEqual(ids('git checkout -f topic'), ['git/checkout-force']);
+  assert.deepEqual(ids('git merge --squash topic'), ['git/merge-squash']);
+});
+
+test('every recipe has its own page, and the home page links to it', () => {
+  const site = new URL('../dist/site/', import.meta.url);
+  const home = readFileSync(new URL('index.html', site), 'utf8');
+  for (const r of data.recipes) {
+    assert.ok(home.includes(`href="${r.id}/"`), r.id);
+    assert.match(readFileSync(new URL(`${r.id}/index.html`, site), 'utf8'), /<h1>How to undo/);
+  }
+});

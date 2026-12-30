@@ -10,11 +10,14 @@ const VERDICT = {
 export function render(results, color) {
   const paint = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
   const out = [];
-  for (const { argv, tool, recipe, harmless } of results) {
+  for (const { argv, tool, recipe, harmless, related } of results) {
     out.push('', paint('1', `$ ${argv[0] === '>' ? `> ${quote(argv[1])}` : argv.map(quote).join(' ')}`));
     if (!recipe) {
       if (harmless) out.push('  That only prints information, so there is nothing to undo.');
-      else out.push('  No recipe for this yet. Know the answer? It is one small file:', `  ${newRecipeUrl(tool)}`, `  Format: ${REPO}/blob/main/CONTRIBUTING.md`);
+      else {
+        if (related.length) out.push(`  It knows ${related.length} other ${tool} command${related.length === 1 ? '' : 's'}. To see them: howtoundo --list ${tool}`);
+        out.push('  No recipe for this yet. Know the answer? It is one small file:', `  ${newRecipeUrl(tool)}`, `  Format: ${REPO}/blob/main/CONTRIBUTING.md`);
+      }
       continue;
     }
     const [code, verdict] = VERDICT[recipe.undo];

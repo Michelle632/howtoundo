@@ -1,0 +1,23 @@
+command: docker run
+what: It created a container from an image and started it.
+undo: full
+steps:
+  - run: docker ps -a
+    why: Find the name of the container
+  - run: docker rm -f <container>
+    why: Stop it and delete it
+caveat: Named volumes, folders it wrote to on your machine and the downloaded image stay. With --rm, the container deletes itself when it stops.
+source: https://docs.docker.com/reference/cli/docker/container/rm/
+examples:
+  - docker run -d --name web nginx
+proof:
+  needs: docker
+  run: |
+    docker run -d --name web busybox sleep 1000
+  fill:
+    container: |
+      echo web
+  setup: |
+    docker rm -f web >/dev/null 2>&1 || true
+  check: |
+    ! docker inspect web

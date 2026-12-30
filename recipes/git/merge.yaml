@@ -1,5 +1,5 @@
 command: git merge
-not_flags: [--abort, --continue, --quit]
+not_flags: [--abort, --continue, --quit, --squash]
 what: It joined another branch into yours.
 undo: full
 steps:

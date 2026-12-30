@@ -1,0 +1,2 @@
+value_flags:
+  anywhere: [-n, --namespace, -f, --values, --set, --version, --kube-context, --timeout]

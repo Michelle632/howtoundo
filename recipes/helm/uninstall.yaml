@@ -1,0 +1,26 @@
+command: helm uninstall
+args: [release]
+what: It deleted a release, what it created in the cluster, and its history.
+undo: partial
+steps:
+  - run: helm rollback {release} <revision>
+    why: Works only if you used --keep-history
+  - run: helm install {release} <chart>
+    why: Otherwise install it again, with the same chart version and values as before
+caveat: Without --keep-history, Helm forgets the values you had set. Data in volumes that were deleted with the release is gone.
+next_time: Save the values first with `helm get values <release> > values.yaml`, or use --keep-history.
+source: https://helm.sh/docs/helm/helm_uninstall/
+examples:
+  - helm uninstall web
+proof:
+  needs: kubectl
+  steps: [2]
+  fill:
+    chart: |
+      echo ./chart
+  setup: |
+    helm uninstall web --ignore-not-found --wait
+    helm create chart
+    helm install web ./chart
+  check: |
+    helm status web

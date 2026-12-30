@@ -159,7 +159,7 @@ function matchOne(argv, { recipes, tools }) {
     const score = sub.length * 10 + (r.flags?.length ?? 0);
     if (!best || score > best.score) best = { r, score, values: bind(r.args ?? [], words.slice(sub.length)) };
   }
-  if (!best) return { argv, tool, recipe: null, harmless };
+  if (!best) return { argv, tool, recipe: null, harmless, related: recipes.filter((r) => r.command.split(' ')[0] === tool).map((r) => r.id) };
   const { r, values } = best;
   return {
     argv,

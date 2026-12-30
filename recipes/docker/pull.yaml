@@ -1,0 +1,18 @@
+command: docker pull
+value_flags: [--platform]
+args: [image]
+what: It downloaded an image.
+undo: full
+steps:
+  - run: docker rmi {image}
+    why: Delete it. Docker refuses if a container still uses it
+caveat: If you already had an older image under the same tag, that one lost its name. `docker images --filter dangling=true` lists it.
+source: https://docs.docker.com/reference/cli/docker/image/rm/
+examples:
+  - docker pull hello-world:linux
+proof:
+  needs: docker
+  setup: |
+    docker rmi hello-world:linux >/dev/null 2>&1 || true
+  check: |
+    ! docker image inspect hello-world:linux

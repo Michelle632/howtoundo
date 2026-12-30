@@ -1,0 +1,22 @@
+command: git checkout
+flags: [-f|--force]
+not_flags: ['--']
+what: It switched branches and threw away every uncommitted change to tracked files.
+undo: none
+steps:
+  - run: git checkout -
+    why: Go back to the branch you were on. Your changes do not come back with it
+  - run: git fsck --lost-found
+    why: If you had staged those changes, look for them in .git/lost-found/other
+caveat: Git never saw edits you did not stage. Check your editor's undo or local history (in VS Code, the Timeline panel).
+next_time: Leave out -f. Git then stops if switching would overwrite your changes. Use `git stash` to set them aside.
+source: https://git-scm.com/docs/git-checkout
+examples:
+  - git checkout -f topic
+proof:
+  setup: |
+    git init -q; echo a > f; git add f; git commit -qm first; git branch topic
+    echo b > f; git add f
+  check: |
+    test "$(git branch --show-current)" = main
+    grep -rqx b .git/lost-found/other

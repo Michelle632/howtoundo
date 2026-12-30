@@ -1,0 +1,18 @@
+command: tee
+not_flags: [-a|--append]
+args: [files...]
+what: It emptied the files, then wrote its input into them.
+undo: none
+steps:
+  - run: git restore {files}
+    why: If the old versions were committed or staged in Git, get them back
+caveat: The old contents were not saved. Check backups, or your editor's local history.
+next_time: Use `tee -a` to add to a file instead of replacing it.
+source: https://www.gnu.org/software/coreutils/manual/html_node/tee-invocation.html
+examples:
+  - echo hi | tee notes.txt
+proof:
+  setup: |
+    git init -q; echo a > notes.txt; git add .; git commit -qm first
+  check: |
+    test "$(cat notes.txt)" = a

@@ -1,0 +1,21 @@
+command: npm update
+not_flags: [-g|--global]
+args: [packages...]
+what: It moved packages to the newest versions that package.json allows, and changed package-lock.json.
+undo: full
+steps:
+  - run: git restore package.json package-lock.json
+    why: Bring back the committed versions of both files
+  - run: npm ci
+    why: Reinstall exactly what the lock file says
+caveat: The first step also drops other uncommitted edits to those two files. If the lock file was never committed, the old versions are not recorded anywhere.
+source: https://docs.npmjs.com/cli/commands/npm-ci/
+examples:
+  - npm update
+proof:
+  needs: network
+  setup: |
+    git init -q; npm init -y >/dev/null; echo node_modules > .gitignore; npm install --silent lodash@4.17.20
+    git add .; git commit -qm first
+  check: |
+    grep -q '"version": "4.17.20"' node_modules/lodash/package.json

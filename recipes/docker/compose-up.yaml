@@ -1,0 +1,17 @@
+command: docker compose up
+value_flags: [-f, --file, -p, --project-name]
+what: It created the project's containers and networks and started them.
+undo: full
+steps:
+  - run: docker compose down
+    why: Stop and delete the containers and networks
+caveat: Volumes and images stay. Changes that the programs made to your data, such as database migrations, stay too.
+source: https://docs.docker.com/reference/cli/docker/compose/down/
+examples:
+  - docker compose up -d
+proof:
+  needs: docker
+  setup: |
+    printf 'services:\n  app:\n    image: busybox\n    command: sleep 1000\n' > compose.yaml
+  check: |
+    test -z "$(docker compose ps -aq)"

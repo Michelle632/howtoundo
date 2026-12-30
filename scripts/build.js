@@ -1,7 +1,9 @@
 // Bundles recipes/ into dist/recipes.json (for the CLI) and dist/site/ (for the website).
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
 import { load } from './load.js';
+import { pages } from './pages.js';
 
 const { tools, recipes, errors } = load();
 if (errors.length) {
@@ -19,4 +21,8 @@ writeFileSync(`${root}dist/recipes.json`, json);
 cpSync(`${root}site`, `${root}dist/site`, { recursive: true });
 writeFileSync(`${root}dist/site/recipes.json`, json);
 for (const f of ['engine.js', 'links.js']) cpSync(`${root}src/${f}`, `${root}dist/site/${f}`);
+for (const [path, contents] of pages({ tools, recipes }, readFileSync(`${root}site/index.html`, 'utf8'))) {
+  mkdirSync(dirname(`${root}dist/site/${path}`), { recursive: true });
+  writeFileSync(`${root}dist/site/${path}`, contents);
+}
 console.log(`Built ${recipes.length} recipes.`);

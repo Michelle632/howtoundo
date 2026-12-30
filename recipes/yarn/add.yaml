@@ -1,0 +1,21 @@
+command: yarn add
+args: [packages...]
+what: It installed packages and changed package.json and yarn.lock.
+undo: full
+steps:
+  - run: git restore package.json yarn.lock
+    why: Bring back the committed versions of both files
+  - run: yarn install
+    why: Make node_modules match them again
+caveat: The first step also drops other uncommitted edits to those two files. Without Git, use `yarn remove <package>`.
+source: https://classic.yarnpkg.com/lang/en/docs/cli/remove/
+examples:
+  - yarn add left-pad
+proof:
+  needs: network
+  setup: |
+    git init -q; npm init -y >/dev/null; echo node_modules > .gitignore; yarn add --silent is-number
+    git add .; git commit -qm first
+  check: |
+    test ! -e node_modules/left-pad
+    test -e node_modules/is-number

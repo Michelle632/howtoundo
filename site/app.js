@@ -33,13 +33,18 @@ function tested({ proven, steps }) {
   return proven.length === steps.length ? '. Our tests run this undo for real.' : `. Our tests run step ${proven.join(' and ')} for real.`;
 }
 
-function result({ argv, tool, recipe, harmless }) {
+function result({ argv, tool, recipe, harmless, related }) {
   const shown = argv[0] === '>' ? `> ${quote(argv[1])}` : argv.map(quote).join(' ');
   const cmd = el('p', { className: 'cmd', textContent: `$ ${shown}` });
   if (harmless) return el('article', {}, cmd, el('p', { textContent: 'That only prints information, so there is nothing to undo.' }));
   if (!recipe) {
     return el('article', {}, cmd, el('p', {}, 'No recipe for this yet. If you know the answer, ',
-      el('a', { href: newRecipeUrl(tool, true), textContent: `add one for ${tool}` }), '. It is one small file.'));
+      el('a', { href: newRecipeUrl(tool, true), textContent: `add one for ${tool}` }), '. It is one small file.'),
+      related.length > 0 && el('p', { textContent: `Other ${tool} commands it knows:` }),
+      related.length > 0 && el('ul', { className: 'links' }, ...related.map((id) => {
+        const r = data.recipes.find((o) => o.id === id);
+        return el('li', {}, el('a', { className: r.undo, href: `${id}/`, textContent: r.example }));
+      })));
   }
   return el('article', {}, cmd,
     el('p', { className: `verdict ${recipe.undo}`, textContent: VERDICT[recipe.undo] }),
@@ -55,16 +60,6 @@ const data = await (await fetch('recipes.json')).json();
 
 function show() {
   out.replaceChildren(...lookup(input.value, data).map(result));
-}
-
-const groups = Map.groupBy(data.recipes, (r) => r.id.split('/')[0]);
-for (const [name, recipes] of groups) {
-  document.querySelector('#list').append(el('h3', { textContent: name }), el('ul', {}, ...recipes.map((r) => {
-    const button = el('button', { type: 'button', className: r.undo, textContent: [r.command, ...(r.flags ?? [])].join(' ') });
-    button.title = VERDICT[r.undo];
-    button.onclick = () => { input.value = r.example; show(); input.focus(); scrollTo({ top: 0 }); };
-    return el('li', {}, button);
-  })));
 }
 
 input.addEventListener('input', show);

@@ -22,7 +22,7 @@ $ git reset --hard HEAD~1
   Source: https://git-scm.com/docs/git-reset
 ```
 
-It covers git, docker, kubectl, npm, pip, apt, brew, systemctl, terraform and everyday file commands.
+It covers git, docker, kubectl, helm, npm, yarn, pip, apt, brew, systemctl, terraform and everyday file commands.
 
 - **It is honest.** Every answer is marked as undoable, partly undoable or not undoable, and says what you lose.
 - **It never runs anything.** It prints advice and works offline.

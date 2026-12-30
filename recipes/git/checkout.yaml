@@ -1,5 +1,5 @@
 command: git checkout
-not_flags: ['--', -b, -B]
+not_flags: ['--', -b, -B, -f|--force, --orphan]
 what: It switched to another branch or commit.
 undo: full
 steps:

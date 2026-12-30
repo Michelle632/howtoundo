@@ -1,0 +1,24 @@
+command: git clone
+value_flags: [-b, --branch, --depth, -o, --origin, -c, --config]
+args: [url, folder]
+what: It copied a repository into a new folder.
+undo: full
+steps:
+  - run: git -C <folder> status
+    why: Make sure it holds no work of yours. The folder is named after the repository unless you chose a name
+  - run: rm -rf <folder>
+    why: Delete the copy
+caveat: Commits you made there and did not push are deleted too. Check with `git log --branches --not --remotes`.
+source: https://git-scm.com/docs/git-clone
+examples:
+  - git clone https://github.com/git/git.git
+proof:
+  run: |
+    git clone -q ../up copy
+  fill:
+    folder: |
+      echo copy
+  setup: |
+    git init -q --bare ../up
+  check: |
+    test ! -e copy

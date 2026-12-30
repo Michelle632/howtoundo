@@ -1,0 +1,18 @@
+command: helm install
+args: [release, chart]
+what: It installed a chart into the cluster as a new release.
+undo: partial
+steps:
+  - run: helm uninstall {release}
+    why: Delete what the release created
+caveat: Volumes that a StatefulSet created and custom resource definitions (CRDs) from the chart stay. Add -n if you used it before.
+source: https://helm.sh/docs/helm/helm_uninstall/
+examples:
+  - helm install web ./chart
+proof:
+  needs: kubectl
+  setup: |
+    helm uninstall web --ignore-not-found --wait
+    helm create chart
+  check: |
+    test -z "$(helm list -q --filter '^web$')"

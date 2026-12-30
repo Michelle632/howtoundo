@@ -1,0 +1,21 @@
+command: helm upgrade
+args: [release, chart]
+what: It changed a release to a new chart version or new values.
+undo: full
+steps:
+  - run: helm history {release}
+    why: See the earlier revisions
+  - run: helm rollback {release}
+    why: Go back to the previous one
+caveat: The rollback restores Kubernetes objects, not your data. Database migrations that ran during the upgrade stay. If --install created the release, use `helm uninstall` instead.
+source: https://helm.sh/docs/helm/helm_rollback/
+examples:
+  - helm upgrade web ./chart --set replicaCount=3
+proof:
+  needs: kubectl
+  setup: |
+    helm uninstall web --ignore-not-found --wait
+    helm create chart
+    helm install web ./chart
+  check: |
+    test "$(kubectl get deployment web-chart -o jsonpath={.spec.replicas})" = 1
