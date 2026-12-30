@@ -74,6 +74,7 @@ test('git push refspecs', () => {
 
 test('the recipe that asks for more arguments wins', () => {
   assert.deepEqual(ids('sudo adduser ann'), ['system/adduser']);
+  assert.deepEqual(ids('sudo adduser --gecos "" ann'), ['system/adduser']);
   assert.deepEqual(ids('sudo adduser ann sudo'), ['system/adduser-to-group']);
   assert.equal(first('sudo usermod -aG docker ann').steps[0].run, 'sudo gpasswd -d ann docker');
 });

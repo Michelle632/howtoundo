@@ -1,4 +1,5 @@
 command: adduser
+value_flags: [--home, --shell, --uid, --gid, --ingroup, --gecos, --comment, --conf]
 args: [user, group]
 min_args: 2
 what: On Debian and Ubuntu, it added a user to a group.
