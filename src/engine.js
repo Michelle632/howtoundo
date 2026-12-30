@@ -1,7 +1,7 @@
 // Matching engine. No Node APIs here: the website runs this same file.
 
 const WRAPPERS = { sudo: ['-u', '-g', '-h', '-p'], doas: ['-u'], command: [], time: [], nohup: [], env: ['-u'] };
-const NO_CHANGE_FLAGS = ['--help', '--dry-run'];
+const NO_CHANGE_FLAGS = ['--help', '--dry-run', '-dry-run']; // terraform uses a single dash
 
 /** Split a shell line into simple commands, each an argv array. `> file` becomes its own [">", file]. */
 export function parse(line) {

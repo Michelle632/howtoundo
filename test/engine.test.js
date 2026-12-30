@@ -61,6 +61,7 @@ test('a home directory stays one, and a file named "~" never becomes one', () =>
 
 test('harmless and unknown commands are told apart', () => {
   assert.equal(lookup('git clean -f --dry-run', data)[0].harmless, true);
+  assert.equal(lookup('terraform state rm -dry-run a.b', data)[0].harmless, true);
   const unknown = lookup('nosuchtool x', data)[0];
   assert.equal(unknown.recipe, null);
   assert.equal(unknown.harmless, false);
