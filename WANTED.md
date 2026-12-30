@@ -2,7 +2,7 @@
 
 Nobody has written these yet. Pick one, or add something that is not on the list. Remove the line in the same pull request.
 
-If you are new here, start with the first group.
+If you are new here, start with the first group. A good contribution is a recipe together with a `proof` that tests it.
 
 ## Good first recipes
 

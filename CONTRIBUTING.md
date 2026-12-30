@@ -47,7 +47,7 @@ A `recipes/<tool>/_tool.yaml` file can hold settings for a whole tool, such as o
 
 ## Proofs
 
-If the command works in an empty folder without a network, please add a proof:
+A proof is a small test that runs the command and its undo for real. Please add one whenever it is possible:
 
 ```yaml
 examples:
