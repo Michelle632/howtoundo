@@ -6,13 +6,11 @@ value_flags: [--reason]
 what: It added a linked worktree and checked out a branch in it. If no branch was named, Git created one named after the folder.
 undo: full
 steps:
-  - run: git worktree unlock -- {path} || true
-    why: Unlock the worktree if the add locked it. Git refuses to remove a locked worktree
   - run: git worktree remove -- {path}
     why: Remove the worktree folder. Git refuses if it has modified or untracked files
   - run: git branch -d -- "$(basename -- {path})"
     why: Delete the branch if this add created it. Skip this step if that branch already existed. Git refuses if the branch has unmerged commits
-caveat: If the folder name matched a branch that already existed, Git checked that branch out and did not create it. Keep that branch. Commits made in the new worktree stay in the repository. git branch -d refuses to delete them until they are merged.
+caveat: If you used --lock, first run `git worktree unlock <path>`. If the folder name matched a branch that already existed, Git checked that branch out and did not create it. Keep that branch. Commits made in the new worktree stay in the repository. git branch -d refuses to delete them until they are merged.
 next_time: Pass the branch you want, as in git worktree add ../topic topic, so the add does not create a new branch.
 source: https://git-scm.com/docs/git-worktree
 examples:

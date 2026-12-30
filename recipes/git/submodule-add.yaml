@@ -1,4 +1,5 @@
 command: git submodule add
+not_flags: [-C, --git-dir, --work-tree]
 value_flags: [-b, --branch, --name, --reference, --depth]
 args: [url, path]
 min_args: 1
@@ -13,8 +14,7 @@ steps:
     why: If that add created .gitmodules, remove the empty file it left behind
   - run: rm -rf -- .git/modules/{path}
     why: Delete the clone Git kept under .git/modules. Git does not remove that copy by itself
-caveat: Edits inside the new folder that you have not committed are deleted. If you already committed the submodule, these steps stage its removal. Commit that, or reset if you have not shared the commit.
-next_time: Add a submodule only when you mean to keep it. git submodule add writes the folder, .gitmodules and .git/modules before you commit.
+caveat: Run these from the top folder of your repository. Edits inside the new folder that you have not committed are deleted. If you already committed the submodule, these steps stage its removal. Commit that, or reset if you have not shared the commit.
 source: https://git-scm.com/docs/git-submodule
 examples:
   - git submodule add https://github.com/example/lib.git lib
