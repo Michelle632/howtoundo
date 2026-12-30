@@ -9,6 +9,8 @@ The most useful thing you can add is a recipe: one YAML file that says how to un
 3. Try the undo yourself.
 4. Open a pull request. The checks tell you if something is missing.
 
+On your first pull request, GitHub holds the checks until a maintainer starts them. That happens to everyone and says nothing about your change.
+
 To run the checks on your computer, use Node.js 20 or newer. On Windows, run them in Git Bash:
 
 ```sh
@@ -32,18 +34,36 @@ node bin/howtoundo.js <your command>
 | `caveat` | unless `full` | What is lost, or when the steps do not apply |
 | `next_time` | no | A safer habit |
 | `args` | no | Names for the arguments, such as `[remote, branch]`. Add `...` to a name that takes several |
-| `flags` | no | Flags that must be present. `-f\|--force` means either one |
-| `not_flags` | no | Flags that must be absent |
-| `not_args` | no | Words that must not come next. `git stash` uses this to skip `git stash list` |
-| `value_flags` | no | Flags followed by a value, such as `-m` in `git commit -m "text"` |
-| `not_examples` | no | Command lines that must not match |
 | `proof` | no | A script that proves the undo works |
 
 In a step, `{branch}` is replaced by what the user typed. Write `<sha>` for something they have to find out themselves.
 
-If several recipes match, the one with more subcommands wins, then the one with more flags.
+### When a command has several forms
 
-A `recipes/<tool>/_tool.yaml` file can hold settings for a whole tool, such as other names for it (`aliases`). See `recipes/apt/_tool.yaml` and `recipes/git/_tool.yaml`.
+`git push` and `git push --force` need different answers, so they are two recipes. Most recipes need none of these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `flags` | Flags that must be present. `-f\|--force` means either one |
+| `not_flags` | Flags that must be absent |
+| `not_args` | Words that must not come next. `git stash` uses this to skip `git stash list` |
+| `min_args` | How many arguments there must be. `git config --global <key>` only reads a setting, so its recipe needs 2 |
+| `value_flags` | Flags followed by a value, such as `-m` in `git commit -m "text"` |
+| `not_examples` | Command lines that must not match |
+| `refspec` | For `git push`: the argument in which `+main`, `:main` and `HEAD:main` all mean `main` |
+
+In `args`, a name that ends in `/` must be a folder, as in `mv a.txt docs/`. If several recipes match, the one with more subcommands wins, then the one with more flags.
+
+### Settings for a whole tool
+
+`recipes/<tool>/_tool.yaml` can hold these. See `recipes/docker/_tool.yaml` for an example.
+
+| Field | Meaning |
+| --- | --- |
+| `aliases` | Other ways to write a command, such as `npm i: npm install` |
+| `where` | Flags that say where a command runs, such as `--context`. The undo steps repeat them, so that they do not hit another cluster or folder |
+| `value_flags` | Flags that take a value, `before` the subcommand or `anywhere` |
+| `harmless` | Subcommands that only print information |
 
 ## Proofs
 

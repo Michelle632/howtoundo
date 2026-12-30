@@ -11,8 +11,8 @@ $ git reset --hard HEAD~1
   You can undo part of this. Read the caveat first.
   It moved your branch to another commit and overwrote your files to match it.
 
-  # Bring back the commits you moved away from
-  git reset --hard ORIG_HEAD
+  # Bring back the commits you moved away from. Git stops if this would overwrite newer edits
+  git reset --keep ORIG_HEAD
 
   # Find file contents you had staged but not committed (look in .git/lost-found/other)
   git fsck --lost-found
@@ -82,6 +82,8 @@ examples:
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains the format, and the [good first issues](https://github.com/matrixlolz/howtoundo/labels/good%20first%20issue) walk you through one step by step. [WANTED.md](WANTED.md) lists more commands.
+
+Thank you to [everyone who has added one](https://github.com/matrixlolz/howtoundo/graphs/contributors).
 
 ## Related tools
 

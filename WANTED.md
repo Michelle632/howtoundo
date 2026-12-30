@@ -1,6 +1,6 @@
 # Wanted recipes
 
-Nobody has written these yet. Pick one, or add something that is not on the list. Remove the line in the same pull request.
+Nobody has written these yet. Pick one, or add something that is not on the list. You do not need to edit this file. We remove a line once its recipe is in.
 
 If you are new here, start with the first group. A good contribution is a recipe together with a `proof` that tests it.
 
@@ -23,8 +23,16 @@ If you are new here, start with the first group. A good contribution is a recipe
 - `gh pr ready`
 - `gh issue lock`
 - `gh release delete`
+- `git init`
+- `git branch` with a new name
+- `git remote add`
+- `git stash apply`
+- `git switch -C`
 - `git worktree add`
 - `git bisect start`
+- `yarn remove`
+- `ln` without `-s`
+- `tar -c`
 - `ufw enable`
 
 ## Needs some experience
